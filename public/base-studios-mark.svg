@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Base Studios mark">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5d775"/><stop offset="1" stop-color="#b78624"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#be91ff"/><stop offset="1" stop-color="#6531c3"/></linearGradient>
+  </defs>
+  <path d="M32 3 58 18v29L32 62 6 47V18L32 3Z" fill="#11151b" stroke="url(#gold)" stroke-width="3"/>
+  <path d="m32 7 21 12-21 12-21-12L32 7Z" fill="url(#violet)"/>
+  <path d="M11 22 30 33v23L11 45V22Z" fill="#43266f"/>
+  <path d="m53 22-19 11v23l19-12V22Z" fill="#21163d"/>
+  <path d="M23 17h12c7 0 11 3 11 8 0 4-2 6-5 7 4 1 6 4 6 8 0 6-5 9-12 9H23V17Zm8 7v5h4c2 0 3-1 3-3s-1-2-3-2h-4Zm0 11v7h4c3 0 4-1 4-3 0-3-1-4-4-4h-4Z" fill="#f4f1ff"/>
+</svg>
