@@ -7,19 +7,32 @@
   dialog.innerHTML = `
     <div class="support-dialog-inner">
       <div class="support-dialog-heading">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> BASE STUDIOS SUPPORT</div><h2 id="support-title">How can we help?</h2></div>
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> BASE STUDIOS SUPPORT</div>
+          <h2 id="support-title">Contact Support</h2>
+        </div>
         <button class="support-close" type="button" aria-label="Close support form">&times;</button>
       </div>
-      <form class="support-form" novalidate>
+      <p class="support-intro">Send a message to the Base Studios support inbox. We will reply to the email address you enter.</p>
+      <div class="support-recipient"><span>TO</span><strong>basestudios@basestudios.org</strong></div>
+      <form class="support-form">
         <label for="support-email">Your email <span aria-hidden="true">*</span></label>
-        <input id="support-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required autofocus />
-        <label for="support-subject">Subject or issue type <span class="support-optional">OPTIONAL</span></label>
-        <select id="support-subject" name="subject"><option value="">Choose an issue</option><option>Purchase question</option><option>Plugin setup</option><option>Bug report</option><option>Other</option></select>
+        <input id="support-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        <p class="support-field-hint">Replies go to this address.</p>
+        <label for="support-subject">Issue type <span aria-hidden="true">*</span></label>
+        <select id="support-subject" name="subject" required>
+          <option value="" disabled selected>Choose an issue</option>
+          <option>Question about a plugin</option>
+          <option>Setup or compatibility help</option>
+          <option>Report a bug</option>
+          <option>Order or purchase question</option>
+          <option>Something else</option>
+        </select>
         <label for="support-message">Message <span aria-hidden="true">*</span></label>
-        <textarea id="support-message" name="message" rows="5" placeholder="Tell us what you need help with..." required></textarea>
+        <textarea id="support-message" name="message" rows="6" placeholder="Tell us what you need help with..." required></textarea>
         <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
         <p class="support-status" role="status" aria-live="polite"></p>
-        <button class="button button-dark support-submit" type="submit"><span class="support-submit-label">Send message</span><span aria-hidden="true">↗</span></button>
+        <button class="button button-dark support-submit" type="submit"><span class="support-submit-label">Send support email</span><span aria-hidden="true">↗</span></button>
       </form>
     </div>`;
   document.body.append(dialog);
@@ -65,7 +78,6 @@
       }
       const payload = Object.fromEntries(new FormData(form).entries());
       payload.access_key = ACCESS_KEY;
-      payload.subject = payload.subject || "Base Studios Support";
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -75,16 +87,16 @@
       if (!response.ok || result.success !== true) throw new Error("Support form submission failed.");
       form.reset();
       status.classList.add("is-success");
-      status.textContent = "Thanks — your message was sent. We’ll reply to your email.";
+      status.textContent = "Your support email was sent. We will reply to the address you provided.";
     } catch (error) {
       console.error("Support form error:", error);
       status.classList.add("is-error");
       status.textContent = ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY"
         ? "The support form is being set up. Please try again later."
-        : "We couldn’t send your message. Please try again in a moment.";
+        : "We could not send your message. Please try again in a moment.";
     } finally {
       submitButton.disabled = false;
-      submitLabel.textContent = "Send message";
+      submitLabel.textContent = "Send support email";
     }
   });
 })();
