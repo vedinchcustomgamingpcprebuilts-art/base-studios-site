@@ -65,8 +65,21 @@
             </section>
           </div>
         </div>
-        <div class="suite-purchase"><strong>$3.99</strong><a class="button button-dark" href="mailto:basestudios@basestudios.org?subject=EssenceCore%20purchase">Get EssenceCore <span>↗</span></a></div>
-      </article>
+        <div class="suite-purchase" data-bundle-item data-product-name="EssenceCore" data-price-cents="399"><strong>$3.99</strong><a class="button button-dark" href="mailto:basestudios@basestudios.org?subject=EssenceCore%20purchase">Get EssenceCore <span>↗</span></a></div>
+        <section class="suite-bundle" data-suite-bundle>
+          <div class="suite-bundle-copy">
+            <span class="product-category">3% BUNDLE DISCOUNT</span>
+            <h3>All plugins. One bundle.</h3>
+            <p>Get every plugin in the suite together and save an extra 3% off current prices.</p>
+            <ul class="bundle-items" data-bundle-items></ul>
+          </div>
+          <div class="suite-bundle-checkout">
+            <div class="bundle-price-row"><span>Suite total</span><strong data-bundle-subtotal></strong></div>
+            <div class="bundle-price-row"><span>Bundle savings</span><strong class="bundle-savings" data-bundle-savings></strong></div>
+            <div class="bundle-price-row bundle-price-total"><span>Bundle price</span><strong data-bundle-total></strong></div>
+            <a class="button button-light bundle-buy" data-bundle-buy href="mailto:basestudios@basestudios.org">Buy the full suite <span>↗</span></a>
+          </div>
+        </section>      </article>
     </section>
   </main>
   <footer>
@@ -75,6 +88,7 @@
     <div class="footer-links"><a href="#support-dialog" data-support-open>Support</a><a href="vortex.html">Vortex Plugin Suite</a></div>
     <span class="copyright">© 2026 BASE STUDIOS</span>
   </footer>
+  <script src="bundles.js" defer></script>
   <script src="support.js" defer></script>
 </body>
 </html>
