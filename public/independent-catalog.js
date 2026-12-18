@@ -1,0 +1,182 @@
+// Add each new plugin here once to have it appear as its own catalog listing.
+const products = [
+  {
+    name: "EssenceCore",
+    suite: "ESSENCESMP PLUGIN SUITE",
+    description: "The core Fabric mod for the official Essence SMP on YouTube, with races, shard progression, custom abilities, and Mythic weapons.",
+    platform: "FABRIC · MINECRAFT 1.21.11",
+    software: ["Fabric"],
+    versions: ["1.21.11"],
+    priceCents: 399,
+    href: "essence.html#essencecore",
+    artClass: "essence-core-art",
+    artMark: "EC",
+    artCaption: "RACES · SHARDS · MYTHIC WEAPONS",
+  },
+  {
+    name: "Vortex Anti-Cheat",
+    suite: "VORTEX PLUGIN SUITE",
+    description: "Passive movement and combat checks with staff review alerts for Minecraft SMP servers.",
+    platform: "PAPER + PURPUR · MINECRAFT 1.21.11",
+    software: ["Paper", "Purpur"],
+    versions: ["1.21.11"],
+    priceCents: 799,
+    compareAtCents: 1499,
+    discount: "47% OFF",
+    href: "vortex.html#vortex-anti-cheat",
+    artClass: "vortex-ac-art",
+    artMark: "V",
+    artCaption: "MOVEMENT + COMBAT REVIEW",
+  },
+];
+
+const catalog = document.querySelector("[data-independent-products]");
+const filterPanel = document.querySelector("[data-filter-panel]");
+const filterToggle = document.querySelector("[data-filter-toggle]");
+const softwareFilter = document.querySelector("[data-software-filter]");
+const versionFilter = document.querySelector("[data-version-filter]");
+const filterCount = document.querySelector("[data-filter-count]");
+const catalogResults = document.querySelector("[data-catalog-results]");
+const menuToggle = document.querySelector("[data-menu-toggle]");
+const navigation = document.querySelector("#catalog-navigation");
+const formatPrice = (cents) => new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+}).format(cents / 100);
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function renderProduct(product) {
+  const card = makeElement("article", "product-card independent-product-card");
+  const artwork = makeElement("a", `independent-product-art ${product.artClass}`);
+  artwork.href = product.href;
+  artwork.setAttribute("aria-label", `View ${product.name}`);
+  artwork.append(
+    makeElement("span", "independent-art-label", product.suite),
+    makeElement("span", "independent-art-mark", product.artMark),
+    makeElement("span", "independent-art-caption", product.artCaption),
+  );
+
+  const details = makeElement("div", "independent-product-meta");
+  const copy = makeElement("div", "independent-product-copy");
+  copy.append(
+    makeElement("span", "product-category", product.suite),
+    makeElement("h3", "product-name", product.name),
+    makeElement("p", "product-tagline", product.description),
+    makeElement("span", "independent-product-platform", product.platform),
+  );
+
+  const price = makeElement("div", "independent-product-price");
+  if (product.compareAtCents) {
+    price.append(makeElement("s", "independent-compare-price", formatPrice(product.compareAtCents)));
+  }
+  price.append(makeElement("strong", "independent-current-price", formatPrice(product.priceCents)));
+  if (product.discount) price.append(makeElement("span", "discount-label", product.discount));
+  copy.append(price);
+
+  const link = makeElement("a", "text-link", "View plugin ↗");
+  link.href = product.href;
+  details.append(copy, link);
+  card.append(artwork, details);
+  return card;
+}
+
+function fillFilterOptions(select, values) {
+  [...new Set(values)].sort((a, b) => a.localeCompare(b)).forEach((value) => {
+    select.add(new Option(value, value));
+  });
+}
+
+function activeProducts() {
+  const software = softwareFilter.value;
+  const version = versionFilter.value;
+  return products.filter((product) =>
+    (!software || product.software.includes(software)) &&
+    (!version || product.versions.includes(version)),
+  );
+}
+
+function renderCatalog() {
+  const matches = activeProducts();
+  const activeFilters = Number(Boolean(softwareFilter.value)) + Number(Boolean(versionFilter.value));
+  filterCount.textContent = String(activeFilters);
+  catalogResults.textContent = `${matches.length} ${matches.length === 1 ? "plugin" : "plugins"} found`;
+
+  if (matches.length) {
+    catalog.replaceChildren(...matches.map(renderProduct));
+    return;
+  }
+
+  const empty = makeElement("div", "independent-no-results");
+  empty.append(
+    makeElement("h3", "", "No plugins match those filters."),
+    makeElement("p", "", "Try another server software or Minecraft version."),
+  );
+  catalog.replaceChildren(empty);
+}
+
+function closeFilters() {
+  filterPanel.hidden = true;
+  filterToggle.setAttribute("aria-expanded", "false");
+}
+
+if (catalog) {
+  fillFilterOptions(softwareFilter, products.flatMap((product) => product.software));
+  fillFilterOptions(versionFilter, products.flatMap((product) => product.versions));
+  renderCatalog();
+
+  filterToggle.addEventListener("click", () => {
+    const isOpening = filterPanel.hidden;
+    filterPanel.hidden = !isOpening;
+    filterToggle.setAttribute("aria-expanded", String(isOpening));
+    if (isOpening) softwareFilter.focus();
+  });
+
+  filterPanel.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderCatalog();
+    closeFilters();
+  });
+
+  document.querySelector("[data-filter-clear]").addEventListener("click", () => {
+    softwareFilter.value = "";
+    versionFilter.value = "";
+    renderCatalog();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !filterPanel.hidden) {
+      closeFilters();
+      filterToggle.focus();
+    }
+  });
+}
+
+if (menuToggle && navigation) {
+  const closeMenu = () => {
+    navigation.dataset.open = "false";
+    menuToggle.setAttribute("aria-expanded", "false");
+  };
+
+  menuToggle.addEventListener("click", () => {
+    const isOpening = navigation.dataset.open !== "true";
+    navigation.dataset.open = String(isOpening);
+    menuToggle.setAttribute("aria-expanded", String(isOpening));
+  });
+
+  navigation.addEventListener("click", (event) => {
+    if (event.target.closest("a")) closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navigation.dataset.open === "true") {
+      closeMenu();
+      menuToggle.focus();
+    }
+  });
+}
