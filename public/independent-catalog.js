@@ -25,8 +25,8 @@ const products = [
     discount: "47% OFF",
     href: "vortex.html#vortex-anti-cheat",
     artClass: "vortex-ac-art",
-    coverImage: "vortex-suite.png",
-    coverAlt: "Vortex Plugin Suite artwork",
+    coverImage: "vortex-anticheat.png",
+    coverAlt: "Vortex Anti-Cheat artwork",
   },
 ];
 
