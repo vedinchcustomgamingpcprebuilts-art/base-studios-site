@@ -10,8 +10,8 @@ const products = [
     priceCents: 399,
     href: "essence.html#essencecore",
     artClass: "essence-core-art",
-    artMark: "EC",
-    artCaption: "RACES · SHARDS · MYTHIC WEAPONS",
+    coverImage: "essence-suite.png",
+    coverAlt: "Essence SMP Plugin Suite artwork",
   },
   {
     name: "Vortex Anti-Cheat",
@@ -25,8 +25,8 @@ const products = [
     discount: "47% OFF",
     href: "vortex.html#vortex-anti-cheat",
     artClass: "vortex-ac-art",
-    artMark: "V",
-    artCaption: "MOVEMENT + COMBAT REVIEW",
+    coverImage: "vortex-suite.png",
+    coverAlt: "Vortex Plugin Suite artwork",
   },
 ];
 
@@ -56,11 +56,12 @@ function renderProduct(product) {
   const artwork = makeElement("a", `independent-product-art ${product.artClass}`);
   artwork.href = product.href;
   artwork.setAttribute("aria-label", `View ${product.name}`);
-  artwork.append(
-    makeElement("span", "independent-art-label", product.suite),
-    makeElement("span", "independent-art-mark", product.artMark),
-    makeElement("span", "independent-art-caption", product.artCaption),
-  );
+  const cover = makeElement("img", "independent-product-cover");
+  cover.src = product.coverImage;
+  cover.alt = product.coverAlt;
+  cover.loading = "lazy";
+  cover.decoding = "async";
+  artwork.append(cover, makeElement("span", "independent-art-label", product.suite));
 
   const details = makeElement("div", "independent-product-meta");
   const copy = makeElement("div", "independent-product-copy");
