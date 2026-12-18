@@ -15,7 +15,7 @@
   <div class="announcement"><span class="announcement-dot"></span> PLUGINS FOR YOUR MINECRAFT SERVER <span class="announcement-separator">/</span> ESSENCE</div>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Base Studios home"><img class="company-brand-logo" src="base-studios-logo.png" alt="Base Studios" /></a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="index.html">All plugin suites</a><a href="vortex.html">Vortex Plugin Suite</a></nav>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="index.html">All plugin suites</a><a href="independent.html">Independent Plugins</a><a href="vortex.html">Vortex Plugin Suite</a></nav>
   </header>
   <main class="suite-page">
     <section class="hero">
@@ -72,22 +72,20 @@
               <h3>Track your status. Change your race.</h3>
               <p>The HUD displays your race, shard balance, combat status, and ability cooldowns. A Rebirth Totem randomly changes a player to another race.</p>
             </section>
-            <section class="essence-compatibility">
-              <span class="product-category">05 / COMPATIBILITY</span>
-              <h3>Fabric only</h3>
+                        <section class="essence-dependencies">
+              <span class="product-category">05 / DEPENDENCIES</span>
+              <h3>Fabric server requirements</h3>
               <p>EssenceCore is a Fabric mod, not a Paper or Bukkit plugin. Players need the matching EssenceCore client mod for its full features.</p>
-            </section>
-            <section class="essence-dependencies">
-              <span class="product-category">06 / DEPENDENCIES</span>
-              <h3>Server requirements</h3>
-              <ul class="dependency-list">
-                <li><strong>Minecraft</strong><span>1.21.11</span></li>
-                <li><strong>Java</strong><span>21 or newer</span></li>
-                <li><strong>Fabric Loader</strong><span>0.18.6 or newer</span></li>
-                <li><strong>Fabric API</strong><span>For Minecraft 1.21.11</span></li>
-              </ul>
-              <p>Cardinal Components API and the listed server utility/performance mods are bundled in the server jar; no separate installation is needed.</p>
-              <p>Simple Voice Chat is bundled server-side. Players need its client mod, and the voice-chat UDP port must be reachable.</p>
+              <dl class="dependency-list">
+                <div class="dependency-item"><dt>Minecraft</dt><dd>1.21.11</dd></div>
+                <div class="dependency-item"><dt>Java</dt><dd>21 or newer</dd></div>
+                <div class="dependency-item"><dt>Fabric Loader</dt><dd>0.18.6 or newer</dd></div>
+                <div class="dependency-item"><dt>Fabric API</dt><dd>Compatible with Minecraft 1.21.11</dd></div>
+              </dl>
+              <div class="dependency-notes">
+                <p>Cardinal Components API and the listed server utility/performance mods are bundled in the server jar; they do not need separate installation.</p>
+                <p>Simple Voice Chat is bundled on the server. Players need its client mod, and the voice-chat UDP port must be reachable.</p>
+              </div>
             </section>
           </div>
         </div>
