@@ -10,8 +10,8 @@ const products = [
     priceCents: 399,
     href: "essence.html#essencecore",
     artClass: "essence-core-art",
-    coverImage: "essence-suite.png",
-    coverAlt: "Essence SMP Plugin Suite artwork",
+    coverImage: "essencecore-cover.png",
+    coverAlt: "EssenceCore independent product cover",
   },
   {
     name: "Vortex Anti-Cheat",
@@ -25,8 +25,8 @@ const products = [
     discount: "47% OFF",
     href: "vortex.html#vortex-anti-cheat",
     artClass: "vortex-ac-art",
-    coverImage: "vortex-anticheat.png",
-    coverAlt: "Vortex Anti-Cheat artwork",
+    coverImage: "vortex-anticheat-cover.png",
+    coverAlt: "Vortex Anti-Cheat independent product cover",
   },
 ];
 

@@ -11,7 +11,14 @@
     }))
     .filter((product) => product.name && Number.isInteger(product.priceCents) && product.priceCents > 0);
   const offer = document.querySelector("[data-suite-bundle]");
-  if (!offer || products.length === 0) return;
+  if (!offer) return;
+  if (products.length < 2) {
+    offer.hidden = true;
+    offer.style.display = "none";
+    return;
+  }
+  offer.hidden = false;
+  offer.style.removeProperty("display");
 
   const subtotalCents = products.reduce((total, product) => total + product.priceCents, 0);
   const bundleTotalCents = Math.round(subtotalCents * 0.97);
