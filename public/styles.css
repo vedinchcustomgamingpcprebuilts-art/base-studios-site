@@ -80,4 +80,9 @@ html{scroll-behavior:smooth}body{background:#0d1014;color:#f3f4f0;font-family:va
 .account-panel .account-library .section-heading>p{max-width:520px}
 .account-panel .account-downloads{text-align:left}
 .account-status[data-state="pending"]{color:#d8bf70}
-@media(max-width:640px){.suite-page .collection.section-wrap.account-panel{padding:28px 20px}.account-panel .account-actions .button{width:min(100%,360px)}}
+@media(max-width:640px){.suite-page .collection.section-wrap.account-panel{padding:28px 20px}.account-panel .account-actions .button{width:min(100%,360px)}}/* Stack and center the library heading and its description. */
+.account-panel .account-library .section-heading{display:flex;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.account-panel .account-library .section-heading>div{width:100%}
+.account-panel .account-library .section-heading .eyebrow{justify-content:center}
+.account-panel .account-library .section-heading h2{margin:9px 0 0;text-align:center}
+.account-panel .account-library .section-heading>p{max-width:560px;margin:0 auto;text-align:center}
