@@ -32,7 +32,8 @@
         "@type": "Offer",
         "url": "https://basestudios.org/essence.html",
         "priceCurrency": "USD",
-        "price": "3.99",
+        "price": "1.99",
+        "priceValidUntil": "2027-01-31",
         "availability": "https://schema.org/InStock"
       }
     }
@@ -40,12 +41,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=suite-active-nav-1" />
+  <link rel="stylesheet" href="styles.css?v=new-year-sale-1" />
   <link rel="icon" type="image/png" href="base-studios-square.png?v=brand-assets-2" />
   <link rel="apple-touch-icon" href="base-studios-square.png?v=brand-assets-2" />
 </head>
 <body>
-  <div class="announcement"><span class="announcement-dot"></span> PLUGINS FOR YOUR MINECRAFT SERVER <span class="announcement-separator">/</span> ESSENCE</div>
+  <div class="announcement"><span class="announcement-dot"></span><span data-sale-default hidden>PLUGINS FOR YOUR MINECRAFT SERVER <span class="announcement-separator">/</span> ESSENCE</span><span data-sale-announcement>NEW YEAR SALE <span class="announcement-separator">/</span> 50% OFF ESSENCECORE <span class="announcement-separator">/</span> ENDS JAN 31, 2027</span></div>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Base Studios home"><picture class="brand-logo-picture"><source media="(max-width: 640px)" srcset="base-studios-square.png?v=brand-assets-2" /><img class="company-brand-logo" src="base-studios-logo.png?v=brand-assets-2" alt="Base Studios" /></picture></a>
     <a class="mobile-account-cta" href="account.html">My Account</a><nav class="desktop-nav" aria-label="Main navigation"><a href="suites.html#suites">Plugin Suites</a><a href="index.html">Independent Plugins</a><a class="account-nav-cta" href="account.html">My Account</a></nav>
@@ -125,7 +126,7 @@
             </section>
           </div>
         </div>
-        <div class="suite-purchase" data-bundle-item data-product-name="EssenceCore" data-price-cents="399"><strong>$3.99</strong><button class="button button-dark" type="button" data-buy-product="essencecore">Buy EssenceCore <span>↗</span></button><p class="checkout-status" data-checkout-status aria-live="polite" hidden></p></div>
+        <div class="suite-purchase" data-bundle-item data-product-name="EssenceCore" data-price-cents="399" data-sale-price-cents="199"><div class="sale-pricing" data-sale-pricing data-regular-cents="399" data-sale-cents="199"><s data-sale-original>$3.99</s><strong data-sale-current>$1.99</strong><span class="discount-label" data-sale-badge>50% OFF</span><small data-sale-note>NEW YEAR SALE · ENDS JAN 31, 2027</small></div><button class="button button-dark" type="button" data-buy-product="essencecore">Buy EssenceCore <span>↗</span></button><p class="checkout-status" data-checkout-status aria-live="polite" hidden></p></div>
               </article>
     </section>
   </main>
@@ -135,7 +136,8 @@
     <div class="footer-links"><a href="#support-dialog" data-support-open>Support</a><a href="index.html">Independent Plugins</a></div>
     <span class="copyright">© 2026 BASE STUDIOS</span>
   </footer>
-  <script src="bundles.js?v=bundle-threshold-2" defer></script>
+  <script src="bundles.js?v=bundle-sale-2027-1" defer></script>
+  <script src="sale.js?v=new-year-sale-1" defer></script>
   <script src="auth-config.js?v=store-auth-1"></script>
   <script type="module" src="storefront.js?v=store-auth-1"></script>
   <script src="support.js?v=web3forms-1" defer></script>

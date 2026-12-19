@@ -8,6 +8,7 @@ const products = [
     software: ["Fabric"],
     versions: ["1.21.11"],
     priceCents: 399,
+    salePriceCents: 199,
     href: "essence.html#essencecore",
     artClass: "essence-core-art",
     coverImage: "essencecore-cover.png",
@@ -36,6 +37,7 @@ const products = [
     software: ["Paper"],
     versions: ["1.21.11"],
     priceCents: 399,
+    salePriceCents: 199,
     href: "baseduels.html#baseduels",
     artClass: "baseduels-art",
     coverImage: "baseduels-cover.png?v=baseduels-1",
@@ -44,6 +46,7 @@ const products = [
 ];
 
 const catalog = document.querySelector("[data-independent-products]");
+const newYearSaleEndsAt = Date.parse("2027-02-01T05:00:00Z");
 const filterPanel = document.querySelector("[data-filter-panel]");
 const filterToggle = document.querySelector("[data-filter-toggle]");
 const softwareFilter = document.querySelector("[data-software-filter]");
@@ -86,11 +89,15 @@ function renderProduct(product) {
   );
 
   const price = makeElement("div", "independent-product-price");
-  if (product.compareAtCents) {
-    price.append(makeElement("s", "independent-compare-price", formatPrice(product.compareAtCents)));
+  const saleActive = product.salePriceCents && Date.now() < newYearSaleEndsAt;
+  if (saleActive || product.compareAtCents) {
+    price.append(makeElement("s", "independent-compare-price", formatPrice(saleActive ? product.priceCents : product.compareAtCents)));
   }
-  price.append(makeElement("strong", "independent-current-price", formatPrice(product.priceCents)));
-  if (product.discount) price.append(makeElement("span", "discount-label", product.discount));
+  price.append(makeElement("strong", "independent-current-price", formatPrice(saleActive ? product.salePriceCents : product.priceCents)));
+  if (saleActive) {
+    price.append(makeElement("span", "discount-label", "50% OFF"));
+    price.append(makeElement("small", "sale-deadline", "NEW YEAR SALE · ENDS JAN 31, 2027"));
+  } else if (product.discount) price.append(makeElement("span", "discount-label", product.discount));
   copy.append(price);
 
   const link = makeElement("a", "text-link", "View plugin ↗");

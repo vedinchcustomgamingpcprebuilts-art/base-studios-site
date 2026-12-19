@@ -1,4 +1,6 @@
 (() => {
+  const saleEndsAt = Date.parse("2027-02-01T05:00:00Z");
+  const saleActive = Date.now() < saleEndsAt;
   const money = (cents) => new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -7,7 +9,7 @@
   const products = [...document.querySelectorAll("[data-bundle-item]")]
     .map((element) => ({
       name: element.dataset.productName,
-      priceCents: Number.parseInt(element.dataset.priceCents, 10),
+      priceCents: Number.parseInt(saleActive ? element.dataset.salePriceCents || element.dataset.priceCents : element.dataset.priceCents, 10),
     }))
     .filter((product) => product.name && Number.isInteger(product.priceCents) && product.priceCents > 0);
   const offer = document.querySelector("[data-suite-bundle]");

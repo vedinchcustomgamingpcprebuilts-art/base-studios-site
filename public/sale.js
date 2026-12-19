@@ -1,0 +1,39 @@
+(() => {
+  const saleEndsAt = Date.parse("2027-02-01T05:00:00Z");
+  const saleActive = Date.now() < saleEndsAt;
+  const formatPrice = (cents) => new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(cents / 100);
+
+  document.querySelectorAll("[data-sale-announcement]").forEach((message) => {
+    message.hidden = !saleActive;
+  });
+  document.querySelectorAll("[data-sale-default]").forEach((message) => {
+    message.hidden = saleActive;
+  });
+
+  document.querySelectorAll("[data-sale-pricing]").forEach((pricing) => {
+    const regularCents = Number.parseInt(pricing.dataset.regularCents, 10);
+    const saleCents = Number.parseInt(pricing.dataset.saleCents, 10);
+    const current = pricing.querySelector("[data-sale-current]");
+    if (!Number.isInteger(regularCents) || !Number.isInteger(saleCents) || !current) return;
+    current.textContent = formatPrice(saleActive ? saleCents : regularCents);
+    pricing.querySelector("[data-sale-original]")?.toggleAttribute("hidden", !saleActive);
+    pricing.querySelector("[data-sale-badge]")?.toggleAttribute("hidden", !saleActive);
+    pricing.querySelector("[data-sale-note]")?.toggleAttribute("hidden", !saleActive);
+  });
+
+  document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
+    try {
+      const product = JSON.parse(script.textContent);
+      if (product["@type"] !== "Product" || !product.offers) return;
+      product.offers.price = saleActive ? "1.99" : "3.99";
+      if (saleActive) product.offers.priceValidUntil = "2027-01-31";
+      else delete product.offers.priceValidUntil;
+      script.textContent = JSON.stringify(product);
+    } catch {
+      // Leave unrelated structured data untouched.
+    }
+  });
+})();

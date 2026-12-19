@@ -7,6 +7,8 @@ const products = {
   "vortex-anticheat": { price: "STRIPE_PRICE_VORTEX_ANTICHEAT", amount: 799, returnPath: "/vortex.html#vortex-anti-cheat" },
   baseduels: { price: "price_1UoSbw04BXA6W325hTgEdcH1", amount: 399, returnPath: "/baseduels.html#baseduels" },
 } as const;
+const newYearSaleEndsAt = Date.parse("2027-02-01T05:00:00Z");
+const newYearSaleCoupon = "NEWYEAR_2027_2USD";
 
 Deno.serve(async (request) => {
   const origin = request.headers.get("Origin");
@@ -46,6 +48,9 @@ Deno.serve(async (request) => {
       mode: "payment",
       managed_payments: { enabled: true },
       line_items: [{ price: resolvedPriceId, quantity: 1 }],
+      ...(Date.now() < newYearSaleEndsAt && (sku === "essencecore" || sku === "baseduels")
+        ? { discounts: [{ coupon: newYearSaleCoupon }] }
+        : {}),
       client_reference_id: user.id,
       customer_email: user.email || undefined,
       metadata: { user_id: user.id, sku },
