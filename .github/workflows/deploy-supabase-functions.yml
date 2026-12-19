@@ -19,5 +19,26 @@ jobs:
       - name: Check Supabase access token
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || (echo "Missing SUPABASE_ACCESS_TOKEN repository secret" && exit 1)
+      - name: Apply purchase-table permissions
+        env:
+          MIGRATION_NAME: 20261219000001_store_purchases_read_permissions
+        run: |
+          history=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations")
+          if printf '%s' "$history" | jq -e --arg name "$MIGRATION_NAME" 'any(.[]; .name == $name)' >/dev/null; then
+            echo "Purchase-table permissions migration already applied."
+            exit 0
+          fi
+          request=$(jq -n \
+            --arg name "$MIGRATION_NAME" \
+            --rawfile query supabase/migrations/20261219000001_store_purchases_read_permissions.sql \
+            '{name: $name, query: $query}')
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$request" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref mluffosbqvkciwozvlzf --yes
