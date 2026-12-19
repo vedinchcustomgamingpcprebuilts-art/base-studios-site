@@ -21,24 +21,38 @@ Deno.serve(async (request) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
-  const { data: purchases, error } = await admin
-    .from("store_purchases")
-    .select("sku")
+  const { data: ownerAccess, error: ownerError } = await admin
+    .from("store_admins")
+    .select("role")
     .eq("user_id", user.id)
-    .eq("active", true);
-  if (error) return jsonResponse({ error: "Could not load your plugin library." }, 500, origin);
+    .maybeSingle();
+  if (ownerError) return jsonResponse({ error: "Could not load your plugin library." }, 500, origin);
+
+  const isStoreOwner = ownerAccess?.role === "super_admin";
+  let entitledSkus: string[];
+  if (isStoreOwner) {
+    entitledSkus = Object.keys(fileBySku);
+  } else {
+    const { data: purchases, error: purchaseError } = await admin
+      .from("store_purchases")
+      .select("sku")
+      .eq("user_id", user.id)
+      .eq("active", true);
+    if (purchaseError) return jsonResponse({ error: "Could not load your plugin library." }, 500, origin);
+    entitledSkus = (purchases || []).map((purchase) => purchase.sku);
+  }
 
   const downloads = [];
   const seenSkus = new Set<string>();
-  for (const purchase of purchases || []) {
-    const product = fileBySku[purchase.sku as keyof typeof fileBySku];
-    if (!product || seenSkus.has(purchase.sku)) continue;
-    seenSkus.add(purchase.sku);
+  for (const sku of entitledSkus) {
+    const product = fileBySku[sku as keyof typeof fileBySku];
+    if (!product || seenSkus.has(sku)) continue;
+    seenSkus.add(sku);
     const { data, error: fileError } = await admin.storage
       .from("plugin-downloads")
       .createSignedUrl(product.path, 300, { download: product.path });
     if (!fileError && data?.signedUrl) downloads.push({ name: product.name, url: data.signedUrl });
   }
 
-  return jsonResponse({ downloads }, 200, origin);
+  return jsonResponse({ downloads, owner: isStoreOwner }, 200, origin);
 });

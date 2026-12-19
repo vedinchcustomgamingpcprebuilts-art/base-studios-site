@@ -10,6 +10,7 @@ const status = document.querySelector("[data-account-status]");
 const signinActions = document.querySelector("[data-signin-actions]");
 const signoutButton = document.querySelector("[data-signout]");
 const identity = document.querySelector("[data-account-identity]");
+const ownerBadge = document.querySelector("[data-account-owner]");
 const library = document.querySelector("[data-account-library]");
 const downloads = document.querySelector("[data-account-downloads]");
 let checkoutStarted = false;
@@ -50,9 +51,11 @@ async function loadDownloads() {
   const { data, error } = await supabase.functions.invoke("my-downloads", { body: {} });
   downloads.replaceChildren();
   if (error) {
+    if (ownerBadge) ownerBadge.hidden = true;
     setStatus("Your account is signed in. Downloads will appear here once the plugin library is connected.", "pending");
     return;
   }
+  if (ownerBadge) ownerBadge.hidden = data?.owner !== true;
   for (const item of data?.downloads || []) {
     const card = document.createElement("article");
     card.className = "account-download-card";
@@ -92,6 +95,8 @@ async function renderAccount() {
   if (!session) {
     if (signinActions) signinActions.hidden = false;
     if (signoutButton) signoutButton.hidden = true;
+    if (ownerBadge) ownerBadge.hidden = true;
+    if (identity) identity.hidden = true;
     if (library) library.hidden = true;
     setStatus("Sign in with Google or Discord. Your first sign-in creates your account.");
     return;
@@ -152,6 +157,7 @@ signoutButton?.addEventListener("click", async () => {
   if (!supabase) return;
   await supabase.auth.signOut();
   if (identity) identity.hidden = true;
+  if (ownerBadge) ownerBadge.hidden = true;
   if (downloads) downloads.replaceChildren();
   renderAccount();
 });
