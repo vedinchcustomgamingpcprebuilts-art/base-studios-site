@@ -21,7 +21,6 @@
     current.textContent = formatPrice(saleActive ? saleCents : regularCents);
     pricing.querySelector("[data-sale-original]")?.toggleAttribute("hidden", !saleActive);
     pricing.querySelector("[data-sale-badge]")?.toggleAttribute("hidden", !saleActive);
-    pricing.querySelector("[data-sale-note]")?.toggleAttribute("hidden", !saleActive);
   });
 
   document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {

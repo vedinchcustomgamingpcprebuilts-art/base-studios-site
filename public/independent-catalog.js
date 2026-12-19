@@ -96,7 +96,6 @@ function renderProduct(product) {
   price.append(makeElement("strong", "independent-current-price", formatPrice(saleActive ? product.salePriceCents : product.priceCents)));
   if (saleActive) {
     price.append(makeElement("span", "discount-label", "50% OFF"));
-    price.append(makeElement("small", "sale-deadline", "NEW YEAR SALE · ENDS JAN 31, 2027"));
   } else if (product.discount) price.append(makeElement("span", "discount-label", product.discount));
   copy.append(price);
 
