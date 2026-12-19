@@ -13,6 +13,7 @@ const identity = document.querySelector("[data-account-identity]");
 const ownerBadge = document.querySelector("[data-account-owner]");
 const library = document.querySelector("[data-account-library]");
 const downloads = document.querySelector("[data-account-downloads]");
+const reviewDialog = document.querySelector("[data-review-dialog]");
 let checkoutStarted = false;
 
 function setStatus(message, kind = "") {
@@ -66,6 +67,13 @@ async function loadDownloads() {
     link.href = item.url;
     link.textContent = "Download plugin ↘";
     link.setAttribute("download", "");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.addEventListener("click", () => {
+      if (reviewDialog?.showModal) requestAnimationFrame(() => {
+        if (!reviewDialog.open) reviewDialog.showModal();
+      });
+    });
     card.append(title, link);
     downloads.append(card);
   }
@@ -78,6 +86,14 @@ async function loadDownloads() {
     downloads.append(empty);
   }
 }
+
+document.querySelectorAll("[data-review-close]").forEach((button) => {
+  button.addEventListener("click", () => reviewDialog?.close());
+});
+
+reviewDialog?.addEventListener("click", (event) => {
+  if (event.target === reviewDialog) reviewDialog.close();
+});
 
 async function renderAccount() {
   if (!supabase) {

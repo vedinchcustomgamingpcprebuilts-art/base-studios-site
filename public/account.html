@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=account-layout-3" />
+  <link rel="stylesheet" href="styles.css?v=trustpilot-review-1" />
   <link rel="icon" type="image/png" href="base-studios-square.png?v=brand-assets-3" />
 </head>
 <body>
@@ -37,8 +37,17 @@
       </section>
     </section>
   </main>
+  <dialog class="review-dialog" data-review-dialog aria-labelledby="review-dialog-title">
+    <button class="review-dialog-close" type="button" data-review-close aria-label="Close review prompt">×</button>
+    <div class="trustpilot-heading"><span class="trustpilot-mark" aria-hidden="true">★</span><span>Trustpilot</span></div>
+    <p class="product-category">THANKS FOR USING BASE STUDIOS</p>
+    <h2 id="review-dialog-title">Share your experience</h2>
+    <p>After you’ve had a chance to try the plugin, share an honest review to help other server owners and tell us what we can improve.</p>
+    <a class="button button-light" href="https://www.trustpilot.com/evaluate/basestudios.org" target="_blank" rel="noopener noreferrer">Write a review <span>↗</span></a>
+    <button class="review-dialog-later" type="button" data-review-close>Maybe later</button>
+  </dialog>
   <footer><a class="brand footer-brand" href="index.html"><picture class="brand-logo-picture"><source media="(max-width: 640px)" srcset="base-studios-square.png?v=brand-assets-3" /><img class="company-brand-logo" src="base-studios-logo.png?v=brand-assets-3" alt="Base Studios" /></picture></a><span class="footer-note">Minecraft plugins, built for your server.</span><div class="footer-links"><a href="suites.html#suites">Plugin Suites</a><a href="index.html">Independent Plugins</a></div><span class="copyright">© 2026 BASE STUDIOS</span></footer>
   <script src="auth-config.js?v=store-auth-1"></script>
-  <script type="module" src="storefront.js?v=store-owner-1"></script>
+  <script type="module" src="storefront.js?v=trustpilot-prompt-1"></script>
 </body>
 </html>

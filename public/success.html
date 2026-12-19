@@ -1,20 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#11120f"/><meta name="referrer" content="no-referrer"/><title>Thanks for your order — Base Studios</title><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet"/><link rel="stylesheet" href="styles.css?v=brand-assets-3"/>  <link rel="icon" type="image/png" href="base-studios-square.png?v=brand-assets-2" />
-  <link rel="apple-touch-icon" href="base-studios-square.png?v=brand-assets-2" />
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#11120f" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Thanks for your order — Base Studios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=trustpilot-review-1" />
+  <link rel="icon" type="image/png" href="base-studios-square.png?v=brand-assets-3" />
+  <link rel="apple-touch-icon" href="base-studios-square.png?v=brand-assets-3" />
 </head>
-<body class="success-page"><header class="site-header"><a class="brand" href="index.html"><picture class="brand-logo-picture"><source media="(max-width: 640px)" srcset="base-studios-square.png?v=brand-assets-2" /><img class="company-brand-logo" src="base-studios-logo.png?v=brand-assets-2" alt="Base Studios" /></picture></a></header><main class="success-main"><div class="success-mark">✳</div><div class="eyebrow dark-eyebrow"><span class="eyebrow-line"></span> ORDER CONFIRMED</div><h1>Thanks for<br /><em>the support.</em></h1><p id="order-message">Checking your order…</p><div class="download-list" id="download-list"></div><a class="button button-dark" href="suites.html#suites">Back to the suites <span>↗</span></a><div class="success-session" id="session-reference"></div></main><script>
-const params = new URLSearchParams(location.search);
-const id = params.get('session_id');
-const message = document.getElementById('order-message');
-if (id) {
-  document.getElementById('session-reference').textContent = 'ORDER REF · ' + id.slice(-12).toUpperCase();
-  fetch('/api/order?session_id=' + encodeURIComponent(id)).then(async (response) => {
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'We could not verify this order yet.');
-    message.textContent = 'Your payment is confirmed. Download your plugin below. Save this order link to return to your files.';
-    document.getElementById('download-list').innerHTML = data.downloads.map((item) => `<a class="button button-dark" href="${item.url}">Download ${item.name} <span>↓</span></a>`).join('');
-  }).catch((error) => { message.textContent = error.message + ' If you were charged, contact support and include your order reference.'; });
-} else {
-  message.textContent = 'No order reference was found. If you completed a purchase, use the link from your Stripe checkout or contact support.';
-}
-</script></body></html>
+<body class="success-page">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Base Studios home">
+      <picture class="brand-logo-picture">
+        <source media="(max-width: 640px)" srcset="base-studios-square.png?v=brand-assets-3" />
+        <img class="company-brand-logo" src="base-studios-logo.png?v=brand-assets-3" alt="Base Studios" />
+      </picture>
+    </a>
+  </header>
+  <main class="success-main">
+    <div class="success-mark" aria-hidden="true">✳</div>
+    <div class="eyebrow dark-eyebrow"><span class="eyebrow-line"></span> ORDER CONFIRMED</div>
+    <h1>Thanks for<br /><em>the support.</em></h1>
+    <p id="order-message">Checking your order…</p>
+    <div class="download-list" id="download-list"></div>
+    <a class="button button-dark" href="suites.html#suites">Back to the suites <span>↗</span></a>
+    <div class="success-session" id="session-reference"></div>
+  </main>
+  <dialog class="review-dialog" data-review-dialog aria-labelledby="review-dialog-title">
+    <button class="review-dialog-close" type="button" data-review-close aria-label="Close review prompt">×</button>
+    <div class="trustpilot-heading"><span class="trustpilot-mark" aria-hidden="true">★</span><span>Trustpilot</span></div>
+    <p class="product-category">THANKS FOR USING BASE STUDIOS</p>
+    <h2 id="review-dialog-title">Share your experience</h2>
+    <p>After you’ve had a chance to try the plugin, share an honest review to help other server owners and tell us what we can improve.</p>
+    <a class="button button-light" href="https://www.trustpilot.com/evaluate/basestudios.org" target="_blank" rel="noopener noreferrer">Write a review <span>↗</span></a>
+    <button class="review-dialog-later" type="button" data-review-close>Maybe later</button>
+  </dialog>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const orderId = params.get("session_id");
+    const message = document.getElementById("order-message");
+    const downloadList = document.getElementById("download-list");
+    const reviewDialog = document.querySelector("[data-review-dialog]");
+
+    document.querySelectorAll("[data-review-close]").forEach((button) => {
+      button.addEventListener("click", () => reviewDialog.close());
+    });
+    reviewDialog.addEventListener("click", (event) => {
+      if (event.target === reviewDialog) reviewDialog.close();
+    });
+
+    if (orderId) {
+      document.getElementById("session-reference").textContent = `ORDER REF · ${orderId.slice(-12).toUpperCase()}`;
+      fetch(`/api/order?session_id=${encodeURIComponent(orderId)}`).then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "We could not verify this order yet.");
+        message.textContent = "Your payment is confirmed. Download your plugin below. Save this order link to return to your files.";
+        for (const item of data.downloads || []) {
+          if (!item?.url || !item?.name) continue;
+          const link = document.createElement("a");
+          link.className = "button button-dark";
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = `Download ${item.name} ↓`;
+          link.addEventListener("click", () => requestAnimationFrame(() => {
+            if (!reviewDialog.open) reviewDialog.showModal();
+          }));
+          downloadList.append(link);
+        }
+      }).catch((error) => {
+        message.textContent = `${error.message} If you were charged, contact support and include your order reference.`;
+      });
+    } else {
+      message.textContent = "No order reference was found. If you completed a purchase, use the link from your Stripe checkout or contact support.";
+    }
+  </script>
+</body>
+</html>
