@@ -1,5 +1,5 @@
 (() => {
-  const ACCESS_KEY = "YOUR_WEB3FORMS_ACCESS_KEY";
+  const ACCESS_KEY = "fbd104b0-2661-4546-89f1-f7cdd9fd5253";
   const dialog = document.createElement("dialog");
   dialog.className = "support-dialog";
   dialog.id = "support-dialog";

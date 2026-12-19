@@ -15,7 +15,7 @@ The suite and product pages are ready to preview.
 
 ## Support form setup
 
-The Contact Support buttons open a form that submits through Web3Forms. Create a Web3Forms access key for `basestudios@basestudios.org`, verify that inbox, then replace `YOUR_WEB3FORMS_ACCESS_KEY` in `public/support.js` with the generated key. The form stays in setup mode until the placeholder is replaced. Web3Forms expects this access key to be used from the browser, so it is public in the page source.
+The Contact Support buttons open a form that submits through Web3Forms. Its public access key is configured in `public/support.js`; Web3Forms uses this client-side key to route submissions to `basestudios@basestudios.org`. Keep Stripe secret keys server-side in `.env` and out of browser code.
 
 ## Stripe setup
 
