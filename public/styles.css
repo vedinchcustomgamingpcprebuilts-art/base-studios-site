@@ -86,4 +86,3 @@ html{scroll-behavior:smooth}body{background:#0d1014;color:#f3f4f0;font-family:va
 .account-panel .account-library .section-heading .eyebrow{justify-content:center}
 .account-panel .account-library .section-heading h2{margin:9px 0 0;text-align:center}
 .account-panel .account-library .section-heading>p{max-width:560px;margin:0 auto;text-align:center}/* Mark the active suite navigation item to match the independent catalog. */
-.desktop-nav a.suite-nav-current{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:1px solid #d9b44a;background:#d9b44a;color:#171914;font-size:11px}
