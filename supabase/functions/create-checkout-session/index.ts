@@ -5,6 +5,7 @@ import { requireUser } from "../_shared/auth.ts";
 const products = {
   essencecore: { price: "STRIPE_PRICE_ESSENCECORE", amount: 399, returnPath: "/essence.html#essencecore" },
   "vortex-anticheat": { price: "STRIPE_PRICE_VORTEX_ANTICHEAT", amount: 799, returnPath: "/vortex.html#vortex-anti-cheat" },
+  baseduels: { price: "price_1UoSbw04BXA6W325hTgEdcH1", amount: 399, returnPath: "/baseduels.html#baseduels" },
 } as const;
 
 Deno.serve(async (request) => {
@@ -27,15 +28,16 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Choose a valid plugin to buy." }, 400, origin);
   }
 
-  const priceId = Deno.env.get(products[sku].price);
+  const configuredPrice = products[sku].price;
+  const resolvedPriceId = configuredPrice.startsWith("price_") ? configuredPrice : Deno.env.get(configuredPrice);
   const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-  if (!stripeKey || !priceId?.startsWith("price_")) {
+  if (!stripeKey || !resolvedPriceId?.startsWith("price_")) {
     return jsonResponse({ error: "Checkout is not configured yet." }, 503, origin);
   }
 
   try {
     const stripe = new Stripe(stripeKey);
-    const price = await stripe.prices.retrieve(priceId);
+    const price = await stripe.prices.retrieve(resolvedPriceId);
     if (!price.active || price.currency !== "usd" || price.unit_amount !== products[sku].amount) {
       return jsonResponse({ error: "This product's Stripe price needs to be checked." }, 503, origin);
     }
@@ -43,7 +45,7 @@ Deno.serve(async (request) => {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       managed_payments: { enabled: true },
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [{ price: resolvedPriceId, quantity: 1 }],
       client_reference_id: user.id,
       customer_email: user.email || undefined,
       metadata: { user_id: user.id, sku },

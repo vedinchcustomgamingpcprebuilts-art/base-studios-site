@@ -5,6 +5,7 @@ import { requireUser } from "../_shared/auth.ts";
 const fileBySku = {
   essencecore: { name: "EssenceCore", path: "essencecore.zip" },
   "vortex-anticheat": { name: "Vortex Anti-Cheat", path: "vortex-anticheat.zip" },
+  baseduels: { name: "BaseDuels", path: "baseduels.zip" },
 } as const;
 
 Deno.serve(async (request) => {

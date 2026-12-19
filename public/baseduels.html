@@ -86,8 +86,8 @@
         </div>
         <div class="suite-purchase">
           <strong>$3.99</strong>
-          <button class="button button-dark" type="button" disabled>Buy BaseDuels <span>↗</span></button>
-          <p>Secure download delivery is being connected. Purchases will open after the private plugin file is added.</p>
+          <button class="button button-dark" type="button" data-buy-product="baseduels">Buy BaseDuels <span>↗</span></button>
+          <p class="checkout-status" data-checkout-status aria-live="polite" hidden></p>
         </div>
       </article>
     </section>
@@ -98,6 +98,8 @@
     <div class="footer-links"><a href="#support-dialog" data-support-open>Support</a><a href="index.html#independent-catalog">Independent Plugins</a><a href="suites.html#suites">Plugin Suites</a></div>
     <span class="copyright">© 2026 BASE STUDIOS</span>
   </footer>
+  <script src="auth-config.js?v=store-auth-1"></script>
+  <script type="module" src="storefront.js?v=store-auth-1"></script>
   <script src="support.js?v=web3forms-1" defer></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "sk_missing");
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
-const expectedAmounts: Record<string, number> = { essencecore: 399, "vortex-anticheat": 799 };
+const expectedAmounts: Record<string, number> = { essencecore: 399, "vortex-anticheat": 799, baseduels: 399 };
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -34,7 +34,7 @@ Deno.serve(async (request) => {
       if (session.payment_status === "paid") {
         const userId = session.metadata?.user_id;
         const sku = session.metadata?.sku;
-        if (!userId || !["essencecore", "vortex-anticheat"].includes(sku || "") || session.mode !== "payment") {
+        if (!userId || !["essencecore", "vortex-anticheat", "baseduels"].includes(sku || "") || session.mode !== "payment") {
           return new Response("Checkout metadata is incomplete.", { status: 400 });
         }
         if (session.currency !== "usd" || session.amount_subtotal !== expectedAmounts[sku!]) {
