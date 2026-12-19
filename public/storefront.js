@@ -1,0 +1,166 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const config = window.BASE_STUDIOS_AUTH || {};
+const configured = Boolean(config.supabaseUrl && config.supabasePublishableKey);
+const supabase = configured
+  ? createClient(config.supabaseUrl, config.supabasePublishableKey)
+  : null;
+
+const status = document.querySelector("[data-account-status]");
+const signinActions = document.querySelector("[data-signin-actions]");
+const signoutButton = document.querySelector("[data-signout]");
+const identity = document.querySelector("[data-account-identity]");
+const library = document.querySelector("[data-account-library]");
+const downloads = document.querySelector("[data-account-downloads]");
+let checkoutStarted = false;
+
+function setStatus(message, kind = "") {
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.state = kind;
+}
+
+async function startCheckout(sku, targetStatus = status) {
+  if (!supabase || !sku) return;
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) {
+    window.location.href = `account.html?buy=${encodeURIComponent(sku)}`;
+    return;
+  }
+  if (targetStatus) {
+    targetStatus.hidden = false;
+    targetStatus.textContent = "Opening secure Stripe checkout…";
+    targetStatus.dataset.state = "";
+  }
+  const { data, error } = await supabase.functions.invoke("create-checkout-session", {
+    body: { sku, requestId: crypto.randomUUID() },
+  });
+  if (error || !data?.url) {
+    if (targetStatus) {
+      targetStatus.textContent = data?.error || "Checkout could not start. Please try again.";
+      targetStatus.dataset.state = "error";
+    }
+    return;
+  }
+  window.location.assign(data.url);
+}
+
+async function loadDownloads() {
+  if (!supabase || !downloads) return;
+  const { data, error } = await supabase.functions.invoke("my-downloads", { body: {} });
+  downloads.replaceChildren();
+  if (error) {
+    setStatus("Could not load the plugin library. Refresh and try again.", "error");
+    return;
+  }
+  for (const item of data?.downloads || []) {
+    const card = document.createElement("article");
+    card.className = "account-download-card";
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+    const link = document.createElement("a");
+    link.className = "button button-light";
+    link.href = item.url;
+    link.textContent = "Download plugin ↘";
+    link.setAttribute("download", "");
+    card.append(title, link);
+    downloads.append(card);
+  }
+  if (!data?.downloads?.length) {
+    const empty = document.createElement("p");
+    empty.className = "account-empty";
+    empty.textContent = new URLSearchParams(location.search).get("checkout") === "success"
+      ? "Stripe returned you here. Payment confirmation is still arriving; refresh this page in a moment."
+      : "No plugin purchases are linked to this account yet.";
+    downloads.append(empty);
+  }
+}
+
+async function renderAccount() {
+  if (!supabase) {
+    if (signinActions) signinActions.hidden = true;
+    if (library) library.hidden = true;
+    setStatus("Account checkout setup is not active yet.", "error");
+    document.querySelectorAll("[data-buy-product]").forEach((button) => {
+      button.setAttribute("aria-disabled", "true");
+    });
+    return;
+  }
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!status) return;
+
+  if (!session) {
+    if (signinActions) signinActions.hidden = false;
+    if (signoutButton) signoutButton.hidden = true;
+    if (library) library.hidden = true;
+    setStatus("Sign in with Google or Discord. Your first sign-in creates your account.");
+    return;
+  }
+
+  if (signinActions) signinActions.hidden = true;
+  if (signoutButton) signoutButton.hidden = false;
+  if (identity) {
+    identity.textContent = `Signed in as ${session.user.email || session.user.user_metadata?.full_name || "Base Studios customer"}`;
+    identity.hidden = false;
+  }
+  if (library) library.hidden = false;
+  setStatus("Your account is ready.", "success");
+  await loadDownloads();
+
+  const requestedSku = new URLSearchParams(location.search).get("buy");
+  if (requestedSku && !checkoutStarted) {
+    checkoutStarted = true;
+    history.replaceState({}, "", "account.html");
+    await startCheckout(requestedSku);
+  }
+}
+
+document.querySelectorAll("[data-buy-product]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const targetStatus = button.parentElement?.querySelector("[data-checkout-status]");
+    if (!supabase) {
+      if (targetStatus) {
+        targetStatus.hidden = false;
+        targetStatus.textContent = "Account checkout setup is not active yet.";
+        targetStatus.dataset.state = "error";
+      }
+      return;
+    }
+    button.disabled = true;
+    await startCheckout(button.dataset.buyProduct, targetStatus);
+    button.disabled = false;
+  });
+});
+
+document.querySelectorAll("[data-oauth-provider]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    if (!supabase) return;
+    const provider = button.dataset.oauthProvider;
+    const buy = new URLSearchParams(location.search).get("buy");
+    const redirectTo = new URL("account.html", location.origin);
+    if (buy) redirectTo.searchParams.set("buy", buy);
+    setStatus(`Opening ${provider === "google" ? "Google" : "Discord"} sign-in…`);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: redirectTo.toString() },
+    });
+    if (error) setStatus("Sign-in could not start. Try again or use the other provider.", "error");
+  });
+});
+
+signoutButton?.addEventListener("click", async () => {
+  if (!supabase) return;
+  await supabase.auth.signOut();
+  if (identity) identity.hidden = true;
+  if (downloads) downloads.replaceChildren();
+  renderAccount();
+});
+
+if (status) {
+  if (supabase) {
+    supabase.auth.onAuthStateChange(() => { renderAccount(); });
+    renderAccount();
+  } else {
+    renderAccount();
+  }
+}

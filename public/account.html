@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#11120f" />
+  <meta name="description" content="Sign in to Base Studios to buy plugins and access your downloads." />
+  <title>My Account — Base Studios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=account-signin-1" />
+  <link rel="icon" type="image/png" href="base-studios-square.png?v=brand-assets-3" />
+</head>
+<body>
+  <div class="announcement"><span class="announcement-dot"></span> BASE STUDIOS ACCOUNT <span class="announcement-separator">/</span> PLUGIN LIBRARY</div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Base Studios home"><picture class="brand-logo-picture"><source media="(max-width: 640px)" srcset="base-studios-square.png?v=brand-assets-3" /><img class="company-brand-logo" src="base-studios-logo.png?v=brand-assets-3" alt="Base Studios" /></picture></a>
+    <a class="mobile-account-cta" href="account.html">Sign in</a><nav class="desktop-nav" aria-label="Main navigation"><a href="suites.html#suites">Plugin Suites</a><a href="index.html">Independent Plugins</a><a class="account-nav-cta" href="account.html" aria-current="page">My Account</a></nav>
+  </header>
+  <main class="suite-page account-page">
+    <section class="collection section-wrap account-panel">
+      <div class="eyebrow dark-eyebrow"><span class="eyebrow-line"></span> BASE STUDIOS PLAYER ACCOUNT</div>
+      <h1>Your plugin <em>library.</em></h1>
+      <p class="account-intro">Sign in to buy plugins and access the files you own. Your first Google or Discord sign-in creates your account.</p>
+      <p class="account-identity" data-account-identity hidden></p>
+      <div class="account-actions" data-signin-actions>
+        <button class="button button-dark" type="button" data-oauth-provider="google">Continue with Google <span>↗</span></button>
+        <button class="button button-dark" type="button" data-oauth-provider="discord">Continue with Discord <span>↗</span></button>
+      </div>
+      <button class="filter-clear account-signout" type="button" data-signout hidden>Sign out</button>
+      <p class="account-status" data-account-status role="status" aria-live="polite">Sign-in is being connected.</p>
+      <section class="account-library" data-account-library hidden>
+        <div class="section-heading"><div><div class="eyebrow dark-eyebrow"><span class="eyebrow-line"></span> PURCHASES</div><h2>Your downloads</h2></div><p>Download links are private and only appear for purchases on this account.</p></div>
+        <div class="account-downloads" data-account-downloads></div>
+      </section>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="index.html"><picture class="brand-logo-picture"><source media="(max-width: 640px)" srcset="base-studios-square.png?v=brand-assets-3" /><img class="company-brand-logo" src="base-studios-logo.png?v=brand-assets-3" alt="Base Studios" /></picture></a><span class="footer-note">Minecraft plugins, built for your server.</span><div class="footer-links"><a href="suites.html#suites">Plugin Suites</a><a href="index.html">Independent Plugins</a></div><span class="copyright">© 2026 BASE STUDIOS</span></footer>
+  <script src="auth-config.js?v=store-auth-1"></script>
+  <script type="module" src="storefront.js?v=store-auth-1"></script>
+</body>
+</html>
