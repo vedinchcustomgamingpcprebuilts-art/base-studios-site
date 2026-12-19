@@ -71,3 +71,13 @@ html{scroll-behavior:smooth}body{background:#0d1014;color:#f3f4f0;font-family:va
 @media(max-width:640px){.site-header .catalog-nav a.account-nav-cta{display:flex;justify-content:center}}
 .mobile-account-cta{display:none}
 @media(max-width:640px){.mobile-account-cta{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;background:#d9b54a;color:#15130d;border:1px solid #e4c45e;border-radius:3px;font:600 9px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 3px 0 #0008}}
+/* Center the account card and keep signed-in feedback calm and readable. */
+.suite-page .collection.section-wrap.account-panel{width:100%;max-width:980px;margin:0 auto;padding:clamp(28px,5vw,52px);text-align:center}
+.account-panel .account-intro,.account-panel .account-status,.account-panel .account-identity,.account-panel .account-empty{margin-left:auto;margin-right:auto}
+.account-panel .account-actions{justify-content:center}
+.account-panel .account-signout{display:block;margin:14px auto 0}
+.account-panel .account-library .section-heading{justify-content:center;text-align:center}
+.account-panel .account-library .section-heading>p{max-width:520px}
+.account-panel .account-downloads{text-align:left}
+.account-status[data-state="pending"]{color:#d8bf70}
+@media(max-width:640px){.suite-page .collection.section-wrap.account-panel{padding:28px 20px}.account-panel .account-actions .button{width:min(100%,360px)}}

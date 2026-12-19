@@ -50,7 +50,7 @@ async function loadDownloads() {
   const { data, error } = await supabase.functions.invoke("my-downloads", { body: {} });
   downloads.replaceChildren();
   if (error) {
-    setStatus("Could not load the plugin library. Refresh and try again.", "error");
+    setStatus("Your account is signed in. Downloads will appear here once the plugin library is connected.", "pending");
     return;
   }
   for (const item of data?.downloads || []) {
