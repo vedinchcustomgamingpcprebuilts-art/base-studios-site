@@ -15,7 +15,7 @@ const products = [
   },
   {
     name: "Vortex Anti-Cheat",
-    suite: "VORTEX PLUGIN SUITE",
+    suite: "INDEPENDENT PLUGIN",
     description: "Passive movement and combat checks with staff review alerts for Minecraft SMP servers. Requires PacketEvents, installed separately.",
     platform: "PAPER + PURPUR · MINECRAFT 1.21.11",
     software: ["Paper", "Purpur"],

@@ -1,6 +1,5 @@
 const suites = {
   essence: { title: "Essence Plugin Suite", product: "EssenceCore", label: "CORE SERVER PLUGIN", description: "Meet EssenceCore, the first plugin in the Essence Plugin Suite. Product details and purchasing information are coming soon." },
-  vortex: { title: "Vortex Plugin Suite", product: "Vortex Anti-Cheat", label: "SERVER SECURITY PLUGIN", description: "Meet Vortex Anti-Cheat, the first plugin in the Vortex Plugin Suite. Product details and purchasing information are coming soon." },
 };
 const key = location.pathname.split("/").filter(Boolean).pop()?.replace(".html", "");
 const suite = suites[key];
