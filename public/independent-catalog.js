@@ -28,6 +28,19 @@ const products = [
     coverImage: "vortex-anticheat-cover.png",
     coverAlt: "Vortex Anti-Cheat independent product cover",
   },
+  {
+    name: "BaseDuels",
+    suite: "INDEPENDENT PLUGIN",
+    description: "Ranked ELO matchmaking and direct player duels for Paper 1.21.11, with safe arena placement, seven ranks, and persistent match history.",
+    platform: "PAPER · MINECRAFT 1.21.11",
+    software: ["Paper"],
+    versions: ["1.21.11"],
+    priceCents: 399,
+    href: "baseduels.html#baseduels",
+    artClass: "baseduels-art",
+    coverImage: "baseduels-cover.png?v=baseduels-1",
+    coverAlt: "BaseDuels logo",
+  },
 ];
 
 const catalog = document.querySelector("[data-independent-products]");
