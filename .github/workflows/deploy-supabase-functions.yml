@@ -82,5 +82,28 @@ jobs:
             --header "Content-Type: application/json" \
             --data "$request" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
+      - name: Upload EssenceSMP texture pack to private downloads
+        env:
+          ESSENCESMP_TEXTURE_PACK_B64: ${{ secrets.ESSENCESMP_TEXTURE_PACK_B64 }}
+        run: |
+          set -eu
+          test -n "$ESSENCESMP_TEXTURE_PACK_B64" || (echo "Missing ESSENCESMP_TEXTURE_PACK_B64 repository secret" && exit 1)
+          printf '%s' "$ESSENCESMP_TEXTURE_PACK_B64" | base64 --decode > "$RUNNER_TEMP/essencesmp.zip"
+          api_keys=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
+          storage_key=$(printf '%s' "$api_keys" | jq -er '[.[] | select(.name == "service_role")][0].api_key')
+          echo "::add-mask::$storage_key"
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --request POST \
+            --header "apikey: $storage_key" \
+            --header "Authorization: Bearer $storage_key" \
+            --header "Content-Type: application/zip" \
+            --header "x-upsert: true" \
+            --data-binary "@$RUNNER_TEMP/essencesmp.zip" \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essencesmp.zip"
+          unset storage_key api_keys ESSENCESMP_TEXTURE_PACK_B64
+          rm -f "$RUNNER_TEMP/essencesmp.zip"
+          echo "EssenceSMP texture pack uploaded to private plugin storage."
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref mluffosbqvkciwozvlzf --yes

@@ -3,9 +3,16 @@ import { jsonResponse, optionsResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/auth.ts";
 
 const fileBySku = {
-  essencecore: { name: "EssenceCore", path: "essencecore.zip" },
-  "vortex-anticheat": { name: "Vortex Anti-Cheat", path: "vortex-anticheat.zip" },
-  baseduels: { name: "BaseDuels", path: "baseduels.zip" },
+  essencecore: [
+    { name: "EssenceCore", path: "essencecore.zip", kind: "plugin" },
+    { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
+  ],
+  "vortex-anticheat": [
+    { name: "Vortex Anti-Cheat", path: "vortex-anticheat.zip", kind: "plugin" },
+  ],
+  baseduels: [
+    { name: "BaseDuels", path: "baseduels.zip", kind: "plugin" },
+  ],
 } as const;
 
 Deno.serve(async (request) => {
@@ -45,13 +52,17 @@ Deno.serve(async (request) => {
   const downloads = [];
   const seenSkus = new Set<string>();
   for (const sku of entitledSkus) {
-    const product = fileBySku[sku as keyof typeof fileBySku];
-    if (!product || seenSkus.has(sku)) continue;
+    const productDownloads = fileBySku[sku as keyof typeof fileBySku];
+    if (!productDownloads || seenSkus.has(sku)) continue;
     seenSkus.add(sku);
-    const { data, error: fileError } = await admin.storage
-      .from("plugin-downloads")
-      .createSignedUrl(product.path, 300, { download: product.path });
-    if (!fileError && data?.signedUrl) downloads.push({ name: product.name, url: data.signedUrl });
+    for (const product of productDownloads) {
+      const { data, error: fileError } = await admin.storage
+        .from("plugin-downloads")
+        .createSignedUrl(product.path, 300, { download: product.path });
+      if (!fileError && data?.signedUrl) {
+        downloads.push({ name: product.name, url: data.signedUrl, kind: product.kind });
+      }
+    }
   }
 
   return jsonResponse({ downloads, owner: isStoreOwner }, 200, origin);
