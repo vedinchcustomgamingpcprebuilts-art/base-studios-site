@@ -1,0 +1,6 @@
+.essentials-permission-panel{margin-top:16px;padding:18px;background:#10151b;border:1px solid #303740}
+.essentials-permission-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:14px 0 0;padding:0;list-style:none}
+.essentials-permission-list li{min-width:0}
+.essentials-permission-list code{display:block;padding:9px 10px;background:#171d24;border:1px solid #303740;color:#d3b8ff;font:11px/1.45 var(--mono);overflow-wrap:anywhere}
+@media(max-width:820px){.essentials-permission-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.essentials-permission-list{grid-template-columns:1fr}}
