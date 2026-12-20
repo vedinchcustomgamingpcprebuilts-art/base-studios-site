@@ -2,3 +2,6 @@ project_id = "mluffosbqvkciwozvlzf"
 
 [functions.stripe-webhook]
 verify_jwt = false
+
+[functions.verify-license]
+verify_jwt = false

@@ -1,6 +1,18 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { jsonResponse, optionsResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { issueOwnerLicenseKey, issuePurchaseLicenseKey, type EssenceLicenseProduct } from "../_shared/license.ts";
+
+const verificationUrl = "https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/verify-license";
+const licenseName: Record<EssenceLicenseProduct, string> = {
+  essencecore: "EssenceCore",
+  essenceessentials: "Essence Essentials",
+};
+const productsBySku: Record<string, EssenceLicenseProduct[]> = {
+  essencecore: ["essencecore"],
+  "essence-essentials": ["essenceessentials"],
+  "essence-suite": ["essencecore", "essenceessentials"],
+};
 
 const fileBySku = {
   essencecore: [
@@ -47,16 +59,41 @@ Deno.serve(async (request) => {
 
   const isStoreOwner = ownerAccess?.role === "super_admin";
   let entitledSkus: string[];
+  let licenseKeys: Array<{ product: EssenceLicenseProduct; name: string; key: string; verificationUrl: string }> = [];
+  const licenseSecret = Deno.env.get("LICENSE_KEY_SECRET");
   if (isStoreOwner) {
     entitledSkus = ["essencecore", "essence-essentials", "vortex-anticheat", "baseduels"];
+    if (licenseSecret) {
+      licenseKeys = await Promise.all((Object.keys(licenseName) as EssenceLicenseProduct[]).map(async (product) => ({
+        product,
+        name: licenseName[product],
+        key: await issueOwnerLicenseKey(licenseSecret, user.id, product),
+        verificationUrl,
+      })));
+    }
   } else {
     const { data: purchases, error: purchaseError } = await admin
       .from("store_purchases")
-      .select("sku")
+      .select("id, user_id, sku")
       .eq("user_id", user.id)
-      .eq("active", true);
+      .eq("active", true)
+      .order("id", { ascending: false });
     if (purchaseError) return jsonResponse({ error: "Could not load your plugin library." }, 500, origin);
     entitledSkus = (purchases || []).map((purchase) => purchase.sku);
+    if (licenseSecret) {
+      const purchaseForProduct = new Map<EssenceLicenseProduct, { id: number; user_id: string }>();
+      for (const purchase of purchases || []) {
+        for (const product of productsBySku[purchase.sku] || []) {
+          if (!purchaseForProduct.has(product)) purchaseForProduct.set(product, purchase);
+        }
+      }
+      licenseKeys = await Promise.all([...purchaseForProduct].map(async ([product, purchase]) => ({
+        product,
+        name: licenseName[product],
+        key: await issuePurchaseLicenseKey(licenseSecret, purchase.id, purchase.user_id, product),
+        verificationUrl,
+      })));
+    }
   }
 
   const downloads = [];
@@ -75,5 +112,5 @@ Deno.serve(async (request) => {
     }
   }
 
-  return jsonResponse({ downloads, owner: isStoreOwner }, 200, origin);
+  return jsonResponse({ downloads, licenseKeys, owner: isStoreOwner }, 200, origin);
 });

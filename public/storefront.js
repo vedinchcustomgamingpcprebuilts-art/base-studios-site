@@ -13,6 +13,7 @@ const identity = document.querySelector("[data-account-identity]");
 const ownerBadge = document.querySelector("[data-account-owner]");
 const library = document.querySelector("[data-account-library]");
 const downloads = document.querySelector("[data-account-downloads]");
+const licenses = document.querySelector("[data-account-licenses]");
 const reviewDialog = document.querySelector("[data-review-dialog]");
 let checkoutStarted = false;
 
@@ -47,16 +48,92 @@ async function startCheckout(sku, targetStatus = status) {
   window.location.assign(data.url);
 }
 
+async function copyText(value, button) {
+  try {
+    await navigator.clipboard.writeText(value);
+    const original = button.textContent;
+    button.textContent = "Copied";
+    window.setTimeout(() => { button.textContent = original; }, 1400);
+  } catch {
+    button.textContent = "Copy unavailable";
+    window.setTimeout(() => { button.textContent = "Copy"; }, 1800);
+  }
+}
+
+function renderLicenseKeys(items = []) {
+  if (!licenses) return;
+  licenses.replaceChildren();
+  for (const item of items) {
+    const card = document.createElement("article");
+    card.className = "account-license-card";
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+    const configPath = document.createElement("p");
+    configPath.className = "account-license-path";
+    configPath.textContent = item.product === "essencecore"
+      ? "config/essencecore/license.properties"
+      : "config/essenceessentials.json";
+    const keyRow = document.createElement("div");
+    keyRow.className = "account-license-key-row";
+    const key = document.createElement("code");
+    key.className = "account-license-key";
+    key.textContent = item.key;
+    const copyKey = document.createElement("button");
+    copyKey.className = "filter-clear account-license-copy";
+    copyKey.type = "button";
+    copyKey.textContent = "Copy key";
+    copyKey.addEventListener("click", () => copyText(item.key, copyKey));
+    keyRow.append(key, copyKey);
+
+    const endpointLabel = document.createElement("span");
+    endpointLabel.className = "account-license-label";
+    endpointLabel.textContent = "Verification URL";
+    const endpointRow = document.createElement("div");
+    endpointRow.className = "account-license-key-row";
+    const endpoint = document.createElement("code");
+    endpoint.className = "account-license-key account-license-url";
+    endpoint.textContent = item.verificationUrl;
+    const copyUrl = document.createElement("button");
+    copyUrl.className = "filter-clear account-license-copy";
+    copyUrl.type = "button";
+    copyUrl.textContent = "Copy URL";
+    copyUrl.addEventListener("click", () => copyText(item.verificationUrl, copyUrl));
+    endpointRow.append(endpoint, copyUrl);
+
+    const fields = document.createElement("p");
+    fields.className = "account-license-fields";
+    fields.textContent = item.product === "essencecore"
+      ? "Set verification-url and license-key in license.properties."
+      : "Set licenseVerificationUrl and licenseKey in essenceessentials.json.";
+    card.append(title, configPath, keyRow, endpointLabel, endpointRow, fields);
+    licenses.append(card);
+  }
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "account-empty";
+    empty.textContent = "License keys appear here for active EssenceCore and Essence Essentials purchases.";
+    licenses.append(empty);
+  }
+}
+
 async function loadDownloads() {
   if (!supabase || !downloads) return;
   const { data, error } = await supabase.functions.invoke("my-downloads", { body: {} });
   downloads.replaceChildren();
   if (error) {
     if (ownerBadge) ownerBadge.hidden = true;
+    if (licenses) {
+      licenses.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "account-empty";
+      message.textContent = "License keys could not be loaded. Refresh this page to try again.";
+      licenses.append(message);
+    }
     setStatus("Your account is signed in. Downloads will appear here once the plugin library is connected.", "pending");
     return;
   }
   if (ownerBadge) ownerBadge.hidden = data?.owner !== true;
+  renderLicenseKeys(data?.licenseKeys || []);
   for (const item of data?.downloads || []) {
     const card = document.createElement("article");
     card.className = "account-download-card";
