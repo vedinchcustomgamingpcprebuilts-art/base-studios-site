@@ -12,6 +12,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       LICENSE_KEY_SECRET: ${{ secrets.LICENSE_KEY_SECRET }}
+      BASEDUELS_LICENSE_KEY_SECRET: ${{ secrets.BASEDUELS_LICENSE_KEY_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
@@ -21,8 +22,11 @@ jobs:
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || (echo "Missing SUPABASE_ACCESS_TOKEN repository secret" && exit 1)
           test -n "$LICENSE_KEY_SECRET" || (echo "Missing LICENSE_KEY_SECRET repository secret" && exit 1)
+          test -n "$BASEDUELS_LICENSE_KEY_SECRET" || (echo "Missing BASEDUELS_LICENSE_KEY_SECRET repository secret" && exit 1)
       - name: Configure license signing secret
         run: supabase secrets set "LICENSE_KEY_SECRET=$LICENSE_KEY_SECRET" --project-ref mluffosbqvkciwozvlzf --yes
+      - name: Configure BaseDuels license signing secret
+        run: supabase secrets set "BASEDUELS_LICENSE_KEY_SECRET=$BASEDUELS_LICENSE_KEY_SECRET" --project-ref mluffosbqvkciwozvlzf --yes
       - name: Apply purchase-table permissions
         env:
           MIGRATION_NAME: 20261219000001_store_purchases_read_permissions
@@ -128,6 +132,25 @@ jobs:
             --header "Content-Type: application/json" \
             --data "$request" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
+      - name: Apply separate Vortex and BaseDuels IP binding migrations
+        run: |
+          set -eu
+          for migration in 20261220150000_vortex_license_ip_bindings 20261220150100_baseduels_license_ip_bindings; do
+            history=$(curl --fail-with-body --silent --show-error \
+              --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations")
+            if printf '%s' "$history" | jq -e --arg name "$migration" 'any(.[]; .name == $name)' >/dev/null; then
+              echo "$migration already applied."
+              continue
+            fi
+            request=$(jq -n --arg name "$migration" --rawfile query "supabase/migrations/$migration.sql" '{name: $name, query: $query}')
+            curl --fail-with-body --silent --show-error \
+              --request POST \
+              --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              --header "Content-Type: application/json" \
+              --data "$request" \
+              "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
+          done
       - name: Upload EssenceSMP texture pack to private downloads
         env:
           ESSENCESMP_TEXTURE_PACK_B64: ${{ secrets.ESSENCESMP_TEXTURE_PACK_B64 }}
@@ -187,5 +210,39 @@ jobs:
             "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essence-essentials.zip"
           unset storage_key api_keys ESSENCE_ESSENTIALS_JAR_B64_PART1 ESSENCE_ESSENTIALS_JAR_B64_PART2 ESSENCE_ESSENTIALS_JAR_B64_PART3
           echo "Essence Essentials JAR and ZIP uploaded to private plugin storage."
+      - name: Upload BaseDuels and Vortex archives to private downloads
+        env:
+          BASEDUELS_ZIP_B64: ${{ secrets.BASEDUELS_ZIP_B64 }}
+          VORTEX_ANTICHEAT_ZIP_B64_PART1: ${{ secrets.VORTEX_ANTICHEAT_ZIP_B64_PART1 }}
+          VORTEX_ANTICHEAT_ZIP_B64_PART2: ${{ secrets.VORTEX_ANTICHEAT_ZIP_B64_PART2 }}
+          VORTEX_ANTICHEAT_ZIP_B64_PART3: ${{ secrets.VORTEX_ANTICHEAT_ZIP_B64_PART3 }}
+          VORTEX_ANTICHEAT_ZIP_B64_PART4: ${{ secrets.VORTEX_ANTICHEAT_ZIP_B64_PART4 }}
+          VORTEX_ANTICHEAT_ZIP_B64_PART5: ${{ secrets.VORTEX_ANTICHEAT_ZIP_B64_PART5 }}
+        run: |
+          set -eu
+          trap 'rm -f "$RUNNER_TEMP/baseduels.zip" "$RUNNER_TEMP/vortex-anticheat.zip"' EXIT
+          test -n "$BASEDUELS_ZIP_B64" || (echo "Missing BASEDUELS_ZIP_B64 repository secret" && exit 1)
+          for part in "$VORTEX_ANTICHEAT_ZIP_B64_PART1" "$VORTEX_ANTICHEAT_ZIP_B64_PART2" "$VORTEX_ANTICHEAT_ZIP_B64_PART3" "$VORTEX_ANTICHEAT_ZIP_B64_PART4" "$VORTEX_ANTICHEAT_ZIP_B64_PART5"; do
+            test -n "$part" || (echo "Missing a VORTEX_ANTICHEAT_ZIP_B64_PART repository secret" && exit 1)
+          done
+          printf '%s' "$BASEDUELS_ZIP_B64" | base64 --decode > "$RUNNER_TEMP/baseduels.zip"
+          printf '%s%s%s%s%s' "$VORTEX_ANTICHEAT_ZIP_B64_PART1" "$VORTEX_ANTICHEAT_ZIP_B64_PART2" "$VORTEX_ANTICHEAT_ZIP_B64_PART3" "$VORTEX_ANTICHEAT_ZIP_B64_PART4" "$VORTEX_ANTICHEAT_ZIP_B64_PART5" | base64 --decode > "$RUNNER_TEMP/vortex-anticheat.zip"
+          api_keys=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
+          storage_key=$(printf '%s' "$api_keys" | jq -er '[.[] | select(.name == "service_role")][0].api_key')
+          echo "::add-mask::$storage_key"
+          for object in baseduels vortex-anticheat; do
+            curl --fail-with-body --silent --show-error --output /dev/null \
+              --request POST \
+              --header "apikey: $storage_key" \
+              --header "Authorization: Bearer $storage_key" \
+              --header "Content-Type: application/zip" \
+              --header "x-upsert: true" \
+              --data-binary "@$RUNNER_TEMP/$object.zip" \
+              "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/$object.zip"
+          done
+          unset storage_key api_keys BASEDUELS_ZIP_B64 VORTEX_ANTICHEAT_ZIP_B64_PART1 VORTEX_ANTICHEAT_ZIP_B64_PART2 VORTEX_ANTICHEAT_ZIP_B64_PART3 VORTEX_ANTICHEAT_ZIP_B64_PART4 VORTEX_ANTICHEAT_ZIP_B64_PART5
+          echo "BaseDuels and Vortex archives uploaded to private plugin storage."
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref mluffosbqvkciwozvlzf --yes

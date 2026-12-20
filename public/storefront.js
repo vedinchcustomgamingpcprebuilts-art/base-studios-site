@@ -70,9 +70,11 @@ function renderLicenseKeys(items = []) {
     title.textContent = item.name;
     const configPath = document.createElement("p");
     configPath.className = "account-license-path";
-    configPath.textContent = item.product === "essencecore"
-      ? "config/essencecore/license.properties"
-      : "config/essenceessentials.json";
+    configPath.textContent = item.product === "vortex-anticheat" || item.product === "baseduels"
+      ? item.product === "baseduels" ? "plugins/BaseDuels/config.yml" : "plugins/VortexAC/config.yml"
+      : item.product === "essencecore"
+        ? "config/essencecore/license.properties"
+        : "config/essenceessentials.json";
     const keyRow = document.createElement("div");
     keyRow.className = "account-license-key-row";
     const key = document.createElement("code");
@@ -102,16 +104,18 @@ function renderLicenseKeys(items = []) {
 
     const fields = document.createElement("p");
     fields.className = "account-license-fields";
-    fields.textContent = item.product === "essencecore"
-      ? "Set verification-url and license-key in license.properties."
-      : "Set licenseVerificationUrl and licenseKey in essenceessentials.json.";
+    fields.textContent = item.product === "vortex-anticheat" || item.product === "baseduels"
+      ? `Set license.key in config.yml. This key uses a separate ${item.product === "baseduels" ? "BaseDuels" : "Vortex Anti-Cheat"} verifier and binds to the first public server IP that verifies it.`
+      : item.product === "essencecore"
+        ? "Set verification-url and license-key in license.properties."
+        : "Set licenseVerificationUrl and licenseKey in essenceessentials.json.";
     card.append(title, configPath, keyRow, endpointLabel, endpointRow, fields);
     licenses.append(card);
   }
   if (items.length === 0) {
     const empty = document.createElement("p");
     empty.className = "account-empty";
-    empty.textContent = "License keys appear here for active EssenceCore and Essence Essentials purchases.";
+    empty.textContent = "License keys appear here for active BaseDuels, Vortex Anti-Cheat, EssenceCore, and Essence Essentials purchases.";
     licenses.append(empty);
   }
 }

@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.verify-license]
 verify_jwt = false
+
+[functions.verify-baseduels-license]
+verify_jwt = false

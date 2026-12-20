@@ -20,6 +20,7 @@ function reply(
 const entitlingSkus: Record<EssenceLicenseProduct, string[]> = {
   essencecore: ["essencecore", "essence-suite"],
   essenceessentials: ["essence-essentials", "essence-suite"],
+  "vortex-anticheat": ["vortex-anticheat"],
 };
 
 function trustedClientIp(request: Request): string | null {
@@ -63,7 +64,7 @@ Deno.serve(async (request) => {
   const serverId = request.headers.get("X-Essence-Server-ID")?.trim();
   const authorization = request.headers.get("Authorization") || "";
   const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
-  if ((product !== "essencecore" && product !== "essenceessentials") || !version || version.length > 64 || !serverId || serverId.length > 128 || !bearer) {
+  if ((product !== "essencecore" && product !== "essenceessentials" && product !== "vortex-anticheat") || !version || version.length > 64 || !serverId || serverId.length > 128 || !bearer) {
     return reply("invalid");
   }
 
@@ -87,13 +88,11 @@ Deno.serve(async (request) => {
       if (error) return reply("unavailable", 503);
       if (!purchase || !entitlingSkus[product].includes(purchase.sku)) return reply("invalid");
       if (!purchase.active) return reply("revoked");
-      if (product === "essencecore" || product === "essenceessentials") {
-        const clientIp = trustedClientIp(request);
-        if (!clientIp) return reply("unavailable", 503, "client_ip_unavailable");
-        const matchesBinding = await checkFirstIpBinding(admin, claim, clientIp);
-        if (matchesBinding === null) return reply("unavailable", 503);
-        if (!matchesBinding) return reply("invalid", 200, "ip_mismatch");
-      }
+      const clientIp = trustedClientIp(request);
+      if (!clientIp) return reply("unavailable", 503, "client_ip_unavailable");
+      const matchesBinding = await checkFirstIpBinding(admin, claim, clientIp);
+      if (matchesBinding === null) return reply("unavailable", 503);
+      if (!matchesBinding) return reply("invalid", 200, "ip_mismatch");
       return reply("valid");
     }
 
@@ -104,13 +103,11 @@ Deno.serve(async (request) => {
       .maybeSingle();
     if (error) return reply("unavailable", 503);
     if (owner?.role !== "super_admin") return reply("revoked");
-    if (product === "essencecore" || product === "essenceessentials") {
-      const clientIp = trustedClientIp(request);
-      if (!clientIp) return reply("unavailable", 503, "client_ip_unavailable");
-      const matchesBinding = await checkFirstIpBinding(admin, claim, clientIp);
-      if (matchesBinding === null) return reply("unavailable", 503);
-      if (!matchesBinding) return reply("invalid", 200, "ip_mismatch");
-    }
+    const clientIp = trustedClientIp(request);
+    if (!clientIp) return reply("unavailable", 503, "client_ip_unavailable");
+    const matchesBinding = await checkFirstIpBinding(admin, claim, clientIp);
+    if (matchesBinding === null) return reply("unavailable", 503);
+    if (!matchesBinding) return reply("invalid", 200, "ip_mismatch");
     return reply("valid");
   } catch (error) {
     console.error("License verification failed:", error instanceof Error ? error.message : "unknown error");

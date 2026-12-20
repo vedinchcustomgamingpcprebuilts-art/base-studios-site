@@ -1,11 +1,11 @@
-export type EssenceLicenseProduct = "essencecore" | "essenceessentials";
+export type EssenceLicenseProduct = "essencecore" | "essenceessentials" | "vortex-anticheat";
 
 export type VerifiedLicenseClaim =
   | { kind: "purchase"; purchaseId: string; userId: string; product: EssenceLicenseProduct }
   | { kind: "owner"; userId: string; product: EssenceLicenseProduct };
 
 const encoder = new TextEncoder();
-const productPattern = /^(essencecore|essenceessentials)$/;
+const productPattern = /^(essencecore|essenceessentials|vortex-anticheat)$/;
 const userIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function importSigningKey(secret: string): Promise<CryptoKey> {

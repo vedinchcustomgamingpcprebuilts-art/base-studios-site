@@ -2,16 +2,21 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { jsonResponse, optionsResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { issueOwnerLicenseKey, issuePurchaseLicenseKey, type EssenceLicenseProduct } from "../_shared/license.ts";
+import { issueBaseDuelsOwnerLicenseKey, issueBaseDuelsPurchaseLicenseKey } from "../_shared/baseduels-license.ts";
 
 const verificationUrl = "https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/verify-license";
+const baseDuelsVerificationUrl = "https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/verify-baseduels-license";
+type StoreLicenseProduct = EssenceLicenseProduct | "baseduels";
 const licenseName: Record<EssenceLicenseProduct, string> = {
   essencecore: "EssenceCore",
   essenceessentials: "Essence Essentials",
+  "vortex-anticheat": "Vortex Anti-Cheat",
 };
 const productsBySku: Record<string, EssenceLicenseProduct[]> = {
   essencecore: ["essencecore"],
   "essence-essentials": ["essenceessentials"],
   "essence-suite": ["essencecore", "essenceessentials"],
+  "vortex-anticheat": ["vortex-anticheat"],
 };
 
 const fileBySku = {
@@ -59,8 +64,9 @@ Deno.serve(async (request) => {
 
   const isStoreOwner = ownerAccess?.role === "super_admin";
   let entitledSkus: string[];
-  let licenseKeys: Array<{ product: EssenceLicenseProduct; name: string; key: string; verificationUrl: string }> = [];
+  let licenseKeys: Array<{ product: StoreLicenseProduct; name: string; key: string; verificationUrl: string }> = [];
   const licenseSecret = Deno.env.get("LICENSE_KEY_SECRET");
+  const baseDuelsSecret = Deno.env.get("BASEDUELS_LICENSE_KEY_SECRET");
   if (isStoreOwner) {
     entitledSkus = ["essencecore", "essence-essentials", "vortex-anticheat", "baseduels"];
     if (licenseSecret) {
@@ -70,6 +76,14 @@ Deno.serve(async (request) => {
         key: await issueOwnerLicenseKey(licenseSecret, user.id, product),
         verificationUrl,
       })));
+    }
+    if (baseDuelsSecret) {
+      licenseKeys.push({
+        product: "baseduels",
+        name: "BaseDuels",
+        key: await issueBaseDuelsOwnerLicenseKey(baseDuelsSecret, user.id),
+        verificationUrl: baseDuelsVerificationUrl,
+      });
     }
   } else {
     const { data: purchases, error: purchaseError } = await admin
@@ -93,6 +107,15 @@ Deno.serve(async (request) => {
         key: await issuePurchaseLicenseKey(licenseSecret, purchase.id, purchase.user_id, product),
         verificationUrl,
       })));
+    }
+    const baseDuelsPurchase = (purchases || []).find((purchase) => purchase.sku === "baseduels");
+    if (baseDuelsSecret && baseDuelsPurchase) {
+      licenseKeys.push({
+        product: "baseduels",
+        name: "BaseDuels",
+        key: await issueBaseDuelsPurchaseLicenseKey(baseDuelsSecret, baseDuelsPurchase.id, baseDuelsPurchase.user_id),
+        verificationUrl: baseDuelsVerificationUrl,
+      });
     }
   }
 
