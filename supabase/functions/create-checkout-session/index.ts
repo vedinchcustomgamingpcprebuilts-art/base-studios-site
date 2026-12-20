@@ -2,7 +2,9 @@ import Stripe from "npm:stripe@18.0.0";
 import { jsonResponse, optionsResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/auth.ts";
 
-const products = {
+type CheckoutItem = { price: string; amount: number; salePrice?: string };
+type CheckoutProduct = { items: CheckoutItem[]; returnPath: string };
+const products: Record<string, CheckoutProduct> = {
   essencecore: {
     items: [{ price: "STRIPE_PRICE_ESSENCECORE", amount: 399 }],
     returnPath: "/essence.html#essencecore",
@@ -45,7 +47,7 @@ Deno.serve(async (request) => {
   } catch {
     return jsonResponse({ error: "Invalid checkout request." }, 400, origin);
   }
-  const sku = body.sku as keyof typeof products;
+  const sku = body.sku || "";
   const requestId = body.requestId || "";
   if (!(sku in products) || !/^[0-9a-f-]{36}$/i.test(requestId)) {
     return jsonResponse({ error: "Choose a valid plugin to buy." }, 400, origin);
@@ -66,7 +68,7 @@ Deno.serve(async (request) => {
   try {
     const stripe = new Stripe(stripeKey);
     const prices = await Promise.all(resolvedPriceIds.map((priceId) => stripe.prices.retrieve(priceId!)));
-    const expectedSubtotal = products[sku].items.reduce((total, item, index) => {
+    const expectedSubtotal = products[sku].items.reduce((total, item) => {
       const expectedPrice = sku === "essence-suite" && saleActive && item.salePrice ? 199 : item.amount;
       return total + expectedPrice;
     }, 0);

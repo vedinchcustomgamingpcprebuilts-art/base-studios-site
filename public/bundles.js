@@ -25,8 +25,6 @@
   const subtotalCents = products.reduce((total, product) => total + product.priceCents, 0);
   const savingsCents = saleActive ? 0 : Math.round(subtotalCents * 0.03);
   const bundleTotalCents = subtotalCents - savingsCents;
-  const suiteName = document.querySelector("#suite-title")?.textContent?.trim() || "Plugin Suite";
-
   offer.querySelector("[data-bundle-label]").textContent = saleActive ? "SUITE BUNDLE" : "3% BUNDLE DISCOUNT";
   offer.querySelector("[data-bundle-description]").textContent = saleActive
     ? "Get every plugin in the suite together. New Year sale prices are already applied, with no extra suite discount."

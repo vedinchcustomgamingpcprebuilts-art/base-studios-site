@@ -30,6 +30,8 @@
     }
   });
 
+  if (!document.querySelector("[data-sale-pricing]")) return;
+
   document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
     try {
       const product = JSON.parse(script.textContent);
