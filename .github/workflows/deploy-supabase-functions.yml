@@ -61,6 +61,27 @@ jobs:
             --header "Content-Type: application/json" \
             --data "$request" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
+      - name: Apply Essence Essentials purchase migration
+        env:
+          MIGRATION_NAME: 20261220100000_add_essence_essentials_sku
+        run: |
+          history=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations")
+          if printf '%s' "$history" | jq -e --arg name "$MIGRATION_NAME" 'any(.[]; .name == $name)' >/dev/null; then
+            echo "Essence Essentials purchase migration already applied."
+            exit 0
+          fi
+          request=$(jq -n \
+            --arg name "$MIGRATION_NAME" \
+            --rawfile query supabase/migrations/20261220100000_add_essence_essentials_sku.sql \
+            '{name: $name, query: $query}')
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$request" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
       - name: Apply store owner access migration
         env:
           MIGRATION_NAME: 20261219193151_grant_store_owner_access
@@ -105,5 +126,32 @@ jobs:
           unset storage_key api_keys ESSENCESMP_TEXTURE_PACK_B64
           rm -f "$RUNNER_TEMP/essencesmp.zip"
           echo "EssenceSMP texture pack uploaded to private plugin storage."
+      - name: Upload Essence Essentials to private downloads
+        env:
+          ESSENCE_ESSENTIALS_JAR_B64_PART1: ${{ secrets.ESSENCE_ESSENTIALS_JAR_B64_PART1 }}
+          ESSENCE_ESSENTIALS_JAR_B64_PART2: ${{ secrets.ESSENCE_ESSENTIALS_JAR_B64_PART2 }}
+          ESSENCE_ESSENTIALS_JAR_B64_PART3: ${{ secrets.ESSENCE_ESSENTIALS_JAR_B64_PART3 }}
+        run: |
+          set -eu
+          trap 'rm -f "$RUNNER_TEMP/essence-essentials.jar"' EXIT
+          test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART1" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART1 repository secret" && exit 1)
+          test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART2" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART2 repository secret" && exit 1)
+          test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART3" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART3 repository secret" && exit 1)
+          printf '%s%s%s' "$ESSENCE_ESSENTIALS_JAR_B64_PART1" "$ESSENCE_ESSENTIALS_JAR_B64_PART2" "$ESSENCE_ESSENTIALS_JAR_B64_PART3" | base64 --decode > "$RUNNER_TEMP/essence-essentials.jar"
+          api_keys=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
+          storage_key=$(printf '%s' "$api_keys" | jq -er '[.[] | select(.name == "service_role")][0].api_key')
+          echo "::add-mask::$storage_key"
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --request POST \
+            --header "apikey: $storage_key" \
+            --header "Authorization: Bearer $storage_key" \
+            --header "Content-Type: application/java-archive" \
+            --header "x-upsert: true" \
+            --data-binary "@$RUNNER_TEMP/essence-essentials.jar" \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essence-essentials.jar"
+          unset storage_key api_keys ESSENCE_ESSENTIALS_JAR_B64_PART1 ESSENCE_ESSENTIALS_JAR_B64_PART2 ESSENCE_ESSENTIALS_JAR_B64_PART3
+          echo "Essence Essentials uploaded to private plugin storage."
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref mluffosbqvkciwozvlzf --yes

@@ -7,6 +7,14 @@ const fileBySku = {
     { name: "EssenceCore", path: "essencecore.zip", kind: "plugin" },
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
   ],
+  "essence-essentials": [
+    { name: "Essence Essentials", path: "essence-essentials.jar", kind: "plugin" },
+  ],
+  "essence-suite": [
+    { name: "EssenceCore", path: "essencecore.zip", kind: "plugin" },
+    { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
+    { name: "Essence Essentials", path: "essence-essentials.jar", kind: "plugin" },
+  ],
   "vortex-anticheat": [
     { name: "Vortex Anti-Cheat", path: "vortex-anticheat.zip", kind: "plugin" },
   ],
@@ -38,7 +46,7 @@ Deno.serve(async (request) => {
   const isStoreOwner = ownerAccess?.role === "super_admin";
   let entitledSkus: string[];
   if (isStoreOwner) {
-    entitledSkus = Object.keys(fileBySku);
+    entitledSkus = ["essencecore", "essence-essentials", "vortex-anticheat", "baseduels"];
   } else {
     const { data: purchases, error: purchaseError } = await admin
       .from("store_purchases")

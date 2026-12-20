@@ -23,15 +23,21 @@
   offer.style.removeProperty("display");
 
   const subtotalCents = products.reduce((total, product) => total + product.priceCents, 0);
-  const bundleTotalCents = Math.round(subtotalCents * 0.97);
-  const savingsCents = subtotalCents - bundleTotalCents;
+  const savingsCents = saleActive ? 0 : Math.round(subtotalCents * 0.03);
+  const bundleTotalCents = subtotalCents - savingsCents;
   const suiteName = document.querySelector("#suite-title")?.textContent?.trim() || "Plugin Suite";
 
+  offer.querySelector("[data-bundle-label]").textContent = saleActive ? "SUITE BUNDLE" : "3% BUNDLE DISCOUNT";
+  offer.querySelector("[data-bundle-description]").textContent = saleActive
+    ? "Get every plugin in the suite together. New Year sale prices are already applied, with no extra suite discount."
+    : "Get every plugin in the suite together and save an extra 3% off current prices.";
+  offer.querySelector("[data-bundle-savings-row]").hidden = saleActive;
   offer.querySelector("[data-bundle-subtotal]").textContent = money(subtotalCents);
   offer.querySelector("[data-bundle-savings]").textContent = `${money(savingsCents)} saved (3%)`;
   offer.querySelector("[data-bundle-total]").textContent = money(bundleTotalCents);
 
   const productList = offer.querySelector("[data-bundle-items]");
+  productList.replaceChildren();
   products.forEach((product) => {
     const item = document.createElement("li");
     const name = document.createElement("span");
@@ -42,18 +48,6 @@
     productList.append(item);
   });
 
-  const subject = `${suiteName} bundle purchase`;
-  const message = [
-    `Hi Base Studios,`,
-    `I would like to buy the ${suiteName} bundle.`,
-    "",
-    ...products.map((product) => `${product.name}: ${money(product.priceCents)}`),
-    `Suite total: ${money(subtotalCents)}`,
-    `3% bundle discount: -${money(savingsCents)}`,
-    `Bundle total: ${money(bundleTotalCents)}`,
-    "",
-    "Please send me the payment instructions.",
-  ].join("\n");
-  offer.querySelector("[data-bundle-buy]").href =
-    `mailto:basestudios@basestudios.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+  offer.querySelector("[data-bundle-buy]").dataset.buyProduct = "essence-suite";
+  offer.querySelector("[data-bundle-buy]").textContent = "Buy the full suite ↗";
 })();

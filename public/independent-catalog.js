@@ -43,6 +43,20 @@ const products = [
     coverImage: "baseduels-cover.png?v=baseduels-1",
     coverAlt: "BaseDuels logo",
   },
+  {
+    name: "Essence Essentials",
+    suite: "ESSENCESMP PLUGIN SUITE",
+    description: "A server-side Fabric mod with homes, warps, teleport requests, spawn, kits, player preferences, and utility commands for Minecraft 1.21.11.",
+    platform: "FABRIC · MINECRAFT 1.21.11 · SERVER-SIDE",
+    software: ["Fabric"],
+    versions: ["1.21.11"],
+    priceCents: 399,
+    salePriceCents: 199,
+    href: "essence-essentials.html#essence-essentials",
+    artClass: "essence-essentials-art",
+    coverImage: "essence-essentials-cover.png",
+    coverAlt: "Essence Essentials Fabric mod artwork",
+  },
 ];
 
 const catalog = document.querySelector("[data-independent-products]");

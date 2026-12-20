@@ -16,11 +16,18 @@
   document.querySelectorAll("[data-sale-pricing]").forEach((pricing) => {
     const regularCents = Number.parseInt(pricing.dataset.regularCents, 10);
     const saleCents = Number.parseInt(pricing.dataset.saleCents, 10);
+    const bundleCents = Number.parseInt(pricing.dataset.afterSaleCents, 10);
     const current = pricing.querySelector("[data-sale-current]");
     if (!Number.isInteger(regularCents) || !Number.isInteger(saleCents) || !current) return;
-    current.textContent = formatPrice(saleActive ? saleCents : regularCents);
-    pricing.querySelector("[data-sale-original]")?.toggleAttribute("hidden", !saleActive);
-    pricing.querySelector("[data-sale-badge]")?.toggleAttribute("hidden", !saleActive);
+    const bundledSuite = pricing.hasAttribute("data-bundle-display-pricing") && Number.isInteger(bundleCents);
+    current.textContent = formatPrice(saleActive ? saleCents : bundledSuite ? bundleCents : regularCents);
+    const original = pricing.querySelector("[data-sale-original]");
+    const badge = pricing.querySelector("[data-sale-badge]");
+    if (original) original.toggleAttribute("hidden", !saleActive && !bundledSuite);
+    if (badge) {
+      badge.toggleAttribute("hidden", !saleActive && !bundledSuite);
+      if (bundledSuite) badge.textContent = saleActive ? "50% OFF" : "3% OFF";
+    }
   });
 
   document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {

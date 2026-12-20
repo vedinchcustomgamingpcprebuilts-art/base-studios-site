@@ -3,12 +3,33 @@ import { jsonResponse, optionsResponse } from "../_shared/http.ts";
 import { requireUser } from "../_shared/auth.ts";
 
 const products = {
-  essencecore: { price: "STRIPE_PRICE_ESSENCECORE", amount: 399, returnPath: "/essence.html#essencecore" },
-  "vortex-anticheat": { price: "STRIPE_PRICE_VORTEX_ANTICHEAT", amount: 799, returnPath: "/vortex.html#vortex-anti-cheat" },
-  baseduels: { price: "price_1UoSbw04BXA6W325hTgEdcH1", amount: 399, returnPath: "/baseduels.html#baseduels" },
+  essencecore: {
+    items: [{ price: "STRIPE_PRICE_ESSENCECORE", amount: 399 }],
+    returnPath: "/essence.html#essencecore",
+  },
+  "essence-essentials": {
+    items: [{ price: "price_1UoX0R04BXA6W325jeUqLKAh", amount: 399 }],
+    returnPath: "/essence-essentials.html#essence-essentials",
+  },
+  "vortex-anticheat": {
+    items: [{ price: "STRIPE_PRICE_VORTEX_ANTICHEAT", amount: 799 }],
+    returnPath: "/vortex.html#vortex-anti-cheat",
+  },
+  baseduels: {
+    items: [{ price: "price_1UoSbw04BXA6W325hTgEdcH1", amount: 399 }],
+    returnPath: "/baseduels.html#baseduels",
+  },
+  "essence-suite": {
+    items: [
+      { price: "STRIPE_PRICE_ESSENCECORE", salePrice: "price_1UoXnm04BXA6W325CLv2pFxD", amount: 399 },
+      { price: "price_1UoX0R04BXA6W325jeUqLKAh", salePrice: "price_1UoXnn04BXA6W325eLlumDIh", amount: 399 },
+    ],
+    returnPath: "/essence.html#essencecore",
+  },
 } as const;
 const newYearSaleEndsAt = Date.parse("2027-02-01T05:00:00Z");
-const newYearSaleCoupon = "NEWYEAR_2027_2USD";
+const newYearSaleCoupon = "NEWYEAR_2027_2USD_ALL";
+const essenceSuiteBundleCoupon = "ESSENCE_SUITE_3_PERCENT";
 
 Deno.serve(async (request) => {
   const origin = request.headers.get("Origin");
@@ -30,27 +51,39 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Choose a valid plugin to buy." }, 400, origin);
   }
 
-  const configuredPrice = products[sku].price;
-  const resolvedPriceId = configuredPrice.startsWith("price_") ? configuredPrice : Deno.env.get(configuredPrice);
+  const saleActive = Date.now() < newYearSaleEndsAt;
+  const configuredPrices = products[sku].items.map((item) =>
+    sku === "essence-suite" && saleActive && item.salePrice ? item.salePrice : item.price
+  );
+  const resolvedPriceIds = configuredPrices.map((configuredPrice) =>
+    configuredPrice.startsWith("price_") ? configuredPrice : Deno.env.get(configuredPrice)
+  );
   const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-  if (!stripeKey || !resolvedPriceId?.startsWith("price_")) {
+  if (!stripeKey || resolvedPriceIds.some((priceId) => !priceId?.startsWith("price_"))) {
     return jsonResponse({ error: "Checkout is not configured yet." }, 503, origin);
   }
 
   try {
     const stripe = new Stripe(stripeKey);
-    const price = await stripe.prices.retrieve(resolvedPriceId);
-    if (!price.active || price.currency !== "usd" || price.unit_amount !== products[sku].amount) {
+    const prices = await Promise.all(resolvedPriceIds.map((priceId) => stripe.prices.retrieve(priceId!)));
+    const expectedSubtotal = products[sku].items.reduce((total, item, index) => {
+      const expectedPrice = sku === "essence-suite" && saleActive && item.salePrice ? 199 : item.amount;
+      return total + expectedPrice;
+    }, 0);
+    const retrievedSubtotal = prices.reduce((total, price) => total + (price.unit_amount || 0), 0);
+    if (prices.some((price) => !price.active || price.currency !== "usd") || retrievedSubtotal !== expectedSubtotal) {
       return jsonResponse({ error: "This product's Stripe price needs to be checked." }, 503, origin);
     }
     const siteUrl = (Deno.env.get("SITE_URL") || "https://basestudios.org").replace(/\/$/, "");
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       managed_payments: { enabled: true },
-      line_items: [{ price: resolvedPriceId, quantity: 1 }],
-      ...(Date.now() < newYearSaleEndsAt && (sku === "essencecore" || sku === "baseduels")
+      line_items: resolvedPriceIds.map((price) => ({ price: price!, quantity: 1 })),
+      ...(saleActive && sku === "essence-suite"
+        ? {}
+        : saleActive && (sku === "essencecore" || sku === "essence-essentials" || sku === "baseduels")
         ? { discounts: [{ coupon: newYearSaleCoupon }] }
-        : {}),
+        : sku === "essence-suite" ? { discounts: [{ coupon: essenceSuiteBundleCoupon }] } : {}),
       client_reference_id: user.id,
       customer_email: user.email || undefined,
       metadata: { user_id: user.id, sku },
