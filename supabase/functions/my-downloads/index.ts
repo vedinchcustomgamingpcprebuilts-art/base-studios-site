@@ -8,12 +8,14 @@ const fileBySku = {
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
   ],
   "essence-essentials": [
-    { name: "Essence Essentials", path: "essence-essentials.jar", kind: "plugin" },
+    { name: "Essence Essentials (JAR)", path: "essence-essentials.jar", kind: "plugin" },
+    { name: "Essence Essentials (ZIP)", path: "essence-essentials.zip", kind: "plugin" },
   ],
   "essence-suite": [
     { name: "EssenceCore", path: "essencecore.zip", kind: "plugin" },
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
-    { name: "Essence Essentials", path: "essence-essentials.jar", kind: "plugin" },
+    { name: "Essence Essentials (JAR)", path: "essence-essentials.jar", kind: "plugin" },
+    { name: "Essence Essentials (ZIP)", path: "essence-essentials.zip", kind: "plugin" },
   ],
   "vortex-anticheat": [
     { name: "Vortex Anti-Cheat", path: "vortex-anticheat.zip", kind: "plugin" },

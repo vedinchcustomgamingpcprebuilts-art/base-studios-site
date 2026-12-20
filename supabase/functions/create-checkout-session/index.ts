@@ -14,7 +14,7 @@ const products: Record<string, CheckoutProduct> = {
     returnPath: "/essence-essentials.html#essence-essentials",
   },
   "vortex-anticheat": {
-    items: [{ price: "STRIPE_PRICE_VORTEX_ANTICHEAT", amount: 799 }],
+    items: [{ price: "price_1UoY7w04BXA6W325fJ3srWzZ", amount: 1499 }],
     returnPath: "/vortex.html#vortex-anti-cheat",
   },
   baseduels: {
@@ -32,6 +32,7 @@ const products: Record<string, CheckoutProduct> = {
 const newYearSaleEndsAt = Date.parse("2027-02-01T05:00:00Z");
 const newYearSaleCoupon = "NEWYEAR_2027_2USD_ALL";
 const essenceSuiteBundleCoupon = "ESSENCE_SUITE_3_PERCENT";
+const vortexAntiCheatSaleCoupon = "VORTEX_7USD_OFF";
 
 Deno.serve(async (request) => {
   const origin = request.headers.get("Origin");
@@ -81,7 +82,9 @@ Deno.serve(async (request) => {
       mode: "payment",
       managed_payments: { enabled: true },
       line_items: resolvedPriceIds.map((price) => ({ price: price!, quantity: 1 })),
-      ...(saleActive && sku === "essence-suite"
+      ...(sku === "vortex-anticheat"
+        ? { discounts: [{ coupon: vortexAntiCheatSaleCoupon }] }
+        : saleActive && sku === "essence-suite"
         ? {}
         : saleActive && (sku === "essencecore" || sku === "essence-essentials" || sku === "baseduels")
         ? { discounts: [{ coupon: newYearSaleCoupon }] }

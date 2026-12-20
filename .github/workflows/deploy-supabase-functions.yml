@@ -133,11 +133,12 @@ jobs:
           ESSENCE_ESSENTIALS_JAR_B64_PART3: ${{ secrets.ESSENCE_ESSENTIALS_JAR_B64_PART3 }}
         run: |
           set -eu
-          trap 'rm -f "$RUNNER_TEMP/essence-essentials.jar"' EXIT
+          trap 'rm -f "$RUNNER_TEMP/essence-essentials.jar" "$RUNNER_TEMP/essence-essentials.zip"' EXIT
           test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART1" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART1 repository secret" && exit 1)
           test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART2" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART2 repository secret" && exit 1)
           test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART3" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART3 repository secret" && exit 1)
           printf '%s%s%s' "$ESSENCE_ESSENTIALS_JAR_B64_PART1" "$ESSENCE_ESSENTIALS_JAR_B64_PART2" "$ESSENCE_ESSENTIALS_JAR_B64_PART3" | base64 --decode > "$RUNNER_TEMP/essence-essentials.jar"
+          (cd "$RUNNER_TEMP" && zip -q essence-essentials.zip essence-essentials.jar)
           api_keys=$(curl --fail-with-body --silent --show-error \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
@@ -151,7 +152,15 @@ jobs:
             --header "x-upsert: true" \
             --data-binary "@$RUNNER_TEMP/essence-essentials.jar" \
             "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essence-essentials.jar"
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --request POST \
+            --header "apikey: $storage_key" \
+            --header "Authorization: Bearer $storage_key" \
+            --header "Content-Type: application/zip" \
+            --header "x-upsert: true" \
+            --data-binary "@$RUNNER_TEMP/essence-essentials.zip" \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essence-essentials.zip"
           unset storage_key api_keys ESSENCE_ESSENTIALS_JAR_B64_PART1 ESSENCE_ESSENTIALS_JAR_B64_PART2 ESSENCE_ESSENTIALS_JAR_B64_PART3
-          echo "Essence Essentials uploaded to private plugin storage."
+          echo "Essence Essentials JAR and ZIP uploaded to private plugin storage."
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref mluffosbqvkciwozvlzf --yes
