@@ -107,6 +107,27 @@ jobs:
             --header "Content-Type: application/json" \
             --data "$request" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
+      - name: Apply license IP binding migration
+        env:
+          MIGRATION_NAME: 20261220120000_license_ip_bindings
+        run: |
+          history=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations")
+          if printf '%s' "$history" | jq -e --arg name "$MIGRATION_NAME" 'any(.[]; .name == $name)' >/dev/null; then
+            echo "License IP binding migration already applied."
+            exit 0
+          fi
+          request=$(jq -n \
+            --arg name "$MIGRATION_NAME" \
+            --rawfile query supabase/migrations/20261220120000_license_ip_bindings.sql \
+            '{name: $name, query: $query}')
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$request" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
       - name: Upload EssenceSMP texture pack to private downloads
         env:
           ESSENCESMP_TEXTURE_PACK_B64: ${{ secrets.ESSENCESMP_TEXTURE_PACK_B64 }}

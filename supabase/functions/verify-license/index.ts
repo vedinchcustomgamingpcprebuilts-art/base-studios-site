@@ -3,20 +3,56 @@ import { verifyLicenseKey, type EssenceLicenseProduct } from "../_shared/license
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-essence-product, x-essence-version, x-essence-server-id",
+  "Access-Control-Allow-Headers": "authorization, x-essence-product, x-essence-version, x-essence-server-id, x-essence-server-ip",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Cache-Control": "no-store, max-age=0",
   "Content-Type": "application/json; charset=utf-8",
 };
 
-function reply(status: "valid" | "invalid" | "revoked" | "unavailable", httpStatus = 200): Response {
-  return new Response(JSON.stringify({ status }), { status: httpStatus, headers });
+function reply(
+  status: "valid" | "invalid" | "revoked" | "unavailable",
+  httpStatus = 200,
+  reason?: string,
+): Response {
+  return new Response(JSON.stringify(reason ? { status, reason } : { status }), { status: httpStatus, headers });
 }
 
 const entitlingSkus: Record<EssenceLicenseProduct, string[]> = {
   essencecore: ["essencecore", "essence-suite"],
   essenceessentials: ["essence-essentials", "essence-suite"],
 };
+
+function trustedClientIp(request: Request): string | null {
+  // Supabase's gateway sets cf-connecting-ip for incoming requests. Do not fall back
+  // to x-forwarded-for because its value can contain caller-controlled entries.
+  const ip = request.headers.get("cf-connecting-ip")?.trim();
+  if (!ip || ip.length > 45 || ip.includes(",") || !/^[0-9a-fA-F:.]+$/.test(ip)) return null;
+  return ip;
+}
+
+function licenseReference(claim: Awaited<ReturnType<typeof verifyLicenseKey>>): string {
+  if (!claim) throw new Error("Missing verified license claim");
+  return claim.kind === "purchase"
+    ? `purchase:${claim.purchaseId}:${claim.userId}:${claim.product}`
+    : `owner:${claim.userId}:${claim.product}`;
+}
+
+async function checkFirstIpBinding(
+  admin: ReturnType<typeof createClient>,
+  claim: NonNullable<Awaited<ReturnType<typeof verifyLicenseKey>>>,
+  clientIp: string,
+): Promise<boolean | null> {
+  const { data, error } = await admin.rpc("bind_store_license_ip", {
+    p_license_ref: licenseReference(claim),
+    p_product: claim.product,
+    p_client_ip: clientIp,
+  });
+  if (error) {
+    console.error("License IP binding check failed:", error.message);
+    return null;
+  }
+  return data === true;
+}
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
@@ -50,7 +86,15 @@ Deno.serve(async (request) => {
         .maybeSingle();
       if (error) return reply("unavailable", 503);
       if (!purchase || !entitlingSkus[product].includes(purchase.sku)) return reply("invalid");
-      return purchase.active ? reply("valid") : reply("revoked");
+      if (!purchase.active) return reply("revoked");
+      if (product === "essencecore" || product === "essenceessentials") {
+        const clientIp = trustedClientIp(request);
+        if (!clientIp) return reply("unavailable", 503, "client_ip_unavailable");
+        const matchesBinding = await checkFirstIpBinding(admin, claim, clientIp);
+        if (matchesBinding === null) return reply("unavailable", 503);
+        if (!matchesBinding) return reply("invalid", 200, "ip_mismatch");
+      }
+      return reply("valid");
     }
 
     const { data: owner, error } = await admin
@@ -59,7 +103,15 @@ Deno.serve(async (request) => {
       .eq("user_id", claim.userId)
       .maybeSingle();
     if (error) return reply("unavailable", 503);
-    return owner?.role === "super_admin" ? reply("valid") : reply("revoked");
+    if (owner?.role !== "super_admin") return reply("revoked");
+    if (product === "essencecore" || product === "essenceessentials") {
+      const clientIp = trustedClientIp(request);
+      if (!clientIp) return reply("unavailable", 503, "client_ip_unavailable");
+      const matchesBinding = await checkFirstIpBinding(admin, claim, clientIp);
+      if (matchesBinding === null) return reply("unavailable", 503);
+      if (!matchesBinding) return reply("invalid", 200, "ip_mismatch");
+    }
+    return reply("valid");
   } catch (error) {
     console.error("License verification failed:", error instanceof Error ? error.message : "unknown error");
     return reply("unavailable", 503);
