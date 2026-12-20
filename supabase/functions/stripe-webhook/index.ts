@@ -6,7 +6,8 @@ const cryptoProvider = Stripe.createSubtleCryptoProvider();
 const expectedAmounts: Record<string, number[]> = {
   essencecore: [399],
   "essence-essentials": [399],
-  "vortex-anticheat": [1499],
+  // Keep already-open checkouts valid while new sessions use the $14.99 price plus coupon.
+  "vortex-anticheat": [799, 1499],
   baseduels: [399],
   "essence-suite": [798, 398],
 };
