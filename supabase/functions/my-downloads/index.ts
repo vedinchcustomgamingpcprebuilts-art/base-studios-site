@@ -120,11 +120,14 @@ Deno.serve(async (request) => {
 
   const downloads = [];
   const seenSkus = new Set<string>();
+  const seenDownloadPaths = new Set<string>();
   for (const sku of entitledSkus) {
     const productDownloads = fileBySku[sku as keyof typeof fileBySku];
     if (!productDownloads || seenSkus.has(sku)) continue;
     seenSkus.add(sku);
     for (const product of productDownloads) {
+      if (seenDownloadPaths.has(product.path)) continue;
+      seenDownloadPaths.add(product.path);
       const { data, error: fileError } = await admin.storage
         .from("plugin-downloads")
         .createSignedUrl(product.path, 300, { download: product.path });

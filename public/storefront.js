@@ -138,7 +138,16 @@ async function loadDownloads() {
   }
   if (ownerBadge) ownerBadge.hidden = data?.owner !== true;
   renderLicenseKeys(data?.licenseKeys || []);
-  for (const item of data?.downloads || []) {
+  const accountDownloads = (data?.downloads || []).filter((item) => {
+    if (!item?.url || !item?.name) return false;
+    try {
+      const filePath = new URL(item.url, window.location.href).pathname.toLowerCase();
+      return item.kind === "texture-pack" ? filePath.endsWith(".zip") : filePath.endsWith(".jar");
+    } catch {
+      return false;
+    }
+  });
+  for (const item of accountDownloads) {
     const card = document.createElement("article");
     card.className = "account-download-card";
     const title = document.createElement("h3");
@@ -162,12 +171,14 @@ async function loadDownloads() {
     card.append(title, link);
     downloads.append(card);
   }
-  if (!data?.downloads?.length) {
+  if (!accountDownloads.length) {
     const empty = document.createElement("p");
     empty.className = "account-empty";
-    empty.textContent = new URLSearchParams(location.search).get("checkout") === "success"
-      ? "Stripe returned you here. Payment confirmation is still arriving; refresh this page in a moment."
-      : "No plugin purchases are linked to this account yet.";
+    empty.textContent = data?.downloads?.length
+      ? "Your download list is updating. Refresh this page in a moment."
+      : new URLSearchParams(location.search).get("checkout") === "success"
+        ? "Stripe returned you here. Payment confirmation is still arriving; refresh this page in a moment."
+        : "No plugin purchases are linked to this account yet.";
     downloads.append(empty);
   }
 }

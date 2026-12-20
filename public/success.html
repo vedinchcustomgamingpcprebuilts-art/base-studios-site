@@ -61,8 +61,16 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "We could not verify this order yet.");
         message.textContent = "Your payment is confirmed. Download your plugin below. Save this order link to return to your files.";
-        for (const item of data.downloads || []) {
-          if (!item?.url || !item?.name) continue;
+        const downloads = (data.downloads || []).filter((item) => {
+          if (!item?.url || !item?.name) return false;
+          try {
+            const filePath = new URL(item.url, window.location.href).pathname.toLowerCase();
+            return item.kind === "texture-pack" ? filePath.endsWith(".zip") : filePath.endsWith(".jar");
+          } catch {
+            return false;
+          }
+        });
+        for (const item of downloads) {
           const link = document.createElement("a");
           link.className = "button button-dark";
           link.href = item.url;
