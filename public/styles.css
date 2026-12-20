@@ -125,3 +125,8 @@ html{scroll-behavior:smooth}body{background:#0d1014;color:#f3f4f0;font-family:va
 .baseduels-dependencies .dependency-notes{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:980px){.baseduels-dependencies .dependency-list{grid-template-columns:repeat(3,minmax(0,1fr))}.baseduels-dependencies .dependency-item:nth-child(5){grid-column:span 2}.baseduels-dependencies .dependency-notes{grid-template-columns:repeat(2,minmax(0,1fr))}.baseduels-dependencies .dependency-notes p:nth-child(3){grid-column:1/-1}}
 @media(max-width:640px){.baseduels-dependencies .dependency-list{grid-template-columns:repeat(2,minmax(0,1fr))}.baseduels-dependencies .dependency-item:nth-child(5){grid-column:1/-1}.baseduels-dependencies .dependency-notes{grid-template-columns:1fr}.baseduels-dependencies .dependency-notes p:nth-child(3){grid-column:auto}}
+/* Keep all five dependency cards and three notes balanced on Essence product pages. */
+.essence-dependencies .dependency-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+.essence-dependencies .dependency-notes{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.essence-dependencies .dependency-list{grid-template-columns:repeat(3,minmax(0,1fr))}.essence-dependencies .dependency-item:nth-child(5){grid-column:span 2}.essence-dependencies .dependency-notes{grid-template-columns:repeat(2,minmax(0,1fr))}.essence-dependencies .dependency-notes p:nth-child(3){grid-column:1/-1}}
+@media(max-width:640px){.essence-dependencies .dependency-list{grid-template-columns:repeat(2,minmax(0,1fr))}.essence-dependencies .dependency-item:nth-child(5){grid-column:1/-1}.essence-dependencies .dependency-notes{grid-template-columns:1fr}.essence-dependencies .dependency-notes p:nth-child(3){grid-column:auto}}
