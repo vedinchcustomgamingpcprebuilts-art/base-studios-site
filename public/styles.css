@@ -119,3 +119,9 @@ html{scroll-behavior:smooth}body{background:#0d1014;color:#f3f4f0;font-family:va
 .vortex-dependencies .dependency-notes{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:980px){.vortex-dependencies .dependency-list{grid-template-columns:repeat(3,minmax(0,1fr))}.vortex-dependencies .dependency-item:nth-child(5){grid-column:span 2}.vortex-dependencies .dependency-notes{grid-template-columns:repeat(2,minmax(0,1fr))}.vortex-dependencies .dependency-notes p:nth-child(3){grid-column:1/-1}}
 @media(max-width:640px){.vortex-dependencies .dependency-list{grid-template-columns:repeat(2,minmax(0,1fr))}.vortex-dependencies .dependency-item:nth-child(5){grid-column:1/-1}.vortex-dependencies .dependency-notes{grid-template-columns:1fr}.vortex-dependencies .dependency-notes p:nth-child(3){grid-column:auto}}
+
+/* BaseDuels requirements: use complete rows on wide and compact layouts. */
+.baseduels-dependencies .dependency-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+.baseduels-dependencies .dependency-notes{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.baseduels-dependencies .dependency-list{grid-template-columns:repeat(3,minmax(0,1fr))}.baseduels-dependencies .dependency-item:nth-child(5){grid-column:span 2}.baseduels-dependencies .dependency-notes{grid-template-columns:repeat(2,minmax(0,1fr))}.baseduels-dependencies .dependency-notes p:nth-child(3){grid-column:1/-1}}
+@media(max-width:640px){.baseduels-dependencies .dependency-list{grid-template-columns:repeat(2,minmax(0,1fr))}.baseduels-dependencies .dependency-item:nth-child(5){grid-column:1/-1}.baseduels-dependencies .dependency-notes{grid-template-columns:1fr}.baseduels-dependencies .dependency-notes p:nth-child(3){grid-column:auto}}
