@@ -146,7 +146,11 @@ async function loadDownloads() {
     const link = document.createElement("a");
     link.className = "button button-light";
     link.href = item.url;
-    link.textContent = item.kind === "texture-pack" ? "Download texture pack ↘" : "Download plugin ↘";
+    link.textContent = item.kind === "texture-pack"
+      ? "Download texture pack ↘"
+      : item.kind === "source"
+        ? "Download source JAR ↘"
+        : "Download plugin JAR ↘";
     link.setAttribute("download", "");
     link.target = "_blank";
     link.rel = "noopener noreferrer";

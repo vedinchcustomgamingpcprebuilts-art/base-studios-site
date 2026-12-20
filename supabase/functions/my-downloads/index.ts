@@ -21,24 +21,23 @@ const productsBySku: Record<string, EssenceLicenseProduct[]> = {
 
 const fileBySku = {
   essencecore: [
-    { name: "EssenceCore", path: "essencecore.zip", kind: "plugin" },
+    { name: "EssenceCore (JAR)", path: "essencecore.jar", kind: "plugin" },
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
   ],
   "essence-essentials": [
     { name: "Essence Essentials (JAR)", path: "essence-essentials.jar", kind: "plugin" },
-    { name: "Essence Essentials (ZIP)", path: "essence-essentials.zip", kind: "plugin" },
   ],
   "essence-suite": [
-    { name: "EssenceCore", path: "essencecore.zip", kind: "plugin" },
+    { name: "EssenceCore (JAR)", path: "essencecore.jar", kind: "plugin" },
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
     { name: "Essence Essentials (JAR)", path: "essence-essentials.jar", kind: "plugin" },
-    { name: "Essence Essentials (ZIP)", path: "essence-essentials.zip", kind: "plugin" },
   ],
   "vortex-anticheat": [
-    { name: "Vortex Anti-Cheat", path: "vortex-anticheat.zip", kind: "plugin" },
+    { name: "Vortex Anti-Cheat (JAR)", path: "vortex-anticheat.jar", kind: "plugin" },
+    { name: "Vortex Anti-Cheat Source (JAR)", path: "vortex-anticheat-sources.jar", kind: "source" },
   ],
   baseduels: [
-    { name: "BaseDuels", path: "baseduels.zip", kind: "plugin" },
+    { name: "BaseDuels (JAR)", path: "baseduels.jar", kind: "plugin" },
   ],
 } as const;
 

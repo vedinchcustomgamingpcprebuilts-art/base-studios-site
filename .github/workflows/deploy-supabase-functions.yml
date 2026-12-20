@@ -202,9 +202,13 @@ jobs:
           ESSENCECORE_PACKAGE_KEY: ${{ secrets.ESSENCECORE_PACKAGE_KEY }}
         run: |
           set -eu
-          trap 'rm -f "$RUNNER_TEMP/essencecore.zip"' EXIT
+          trap 'rm -f "$RUNNER_TEMP/essencecore.zip" "$RUNNER_TEMP/essencecore.jar"' EXIT
           test -n "$ESSENCECORE_PACKAGE_KEY" || (echo "Missing ESSENCECORE_PACKAGE_KEY repository secret" && exit 1)
           node scripts/decrypt-private-asset.mjs "$RUNNER_TEMP/essencecore.zip"
+          core_jar_entry=$(unzip -Z1 "$RUNNER_TEMP/essencecore.zip" | grep -E '(^|/)[^/]+\.jar$' | head -n 1 || true)
+          test -n "$core_jar_entry" || (echo "EssenceCore package does not contain a JAR" && exit 1)
+          unzip -p "$RUNNER_TEMP/essencecore.zip" "$core_jar_entry" > "$RUNNER_TEMP/essencecore.jar"
+          test -s "$RUNNER_TEMP/essencecore.jar" || (echo "EssenceCore JAR extraction failed" && exit 1)
           api_keys=$(curl --fail-with-body --silent --show-error \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
@@ -214,12 +218,12 @@ jobs:
             --request POST \
             --header "apikey: $storage_key" \
             --header "Authorization: Bearer $storage_key" \
-            --header "Content-Type: application/zip" \
+            --header "Content-Type: application/java-archive" \
             --header "x-upsert: true" \
-            --data-binary "@$RUNNER_TEMP/essencecore.zip" \
-            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essencecore.zip"
+            --data-binary "@$RUNNER_TEMP/essencecore.jar" \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essencecore.jar"
           unset storage_key api_keys ESSENCECORE_PACKAGE_KEY
-          echo "EssenceCore archive uploaded to private plugin storage."
+          echo "EssenceCore JAR uploaded to private plugin storage."
       - name: Upload Essence Essentials to private downloads
         env:
           ESSENCE_ESSENTIALS_JAR_B64_PART1: ${{ secrets.ESSENCE_ESSENTIALS_JAR_B64_PART1 }}
@@ -227,12 +231,11 @@ jobs:
           ESSENCE_ESSENTIALS_JAR_B64_PART3: ${{ secrets.ESSENCE_ESSENTIALS_JAR_B64_PART3 }}
         run: |
           set -eu
-          trap 'rm -f "$RUNNER_TEMP/essence-essentials.jar" "$RUNNER_TEMP/essence-essentials.zip"' EXIT
+          trap 'rm -f "$RUNNER_TEMP/essence-essentials.jar"' EXIT
           test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART1" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART1 repository secret" && exit 1)
           test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART2" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART2 repository secret" && exit 1)
           test -n "$ESSENCE_ESSENTIALS_JAR_B64_PART3" || (echo "Missing ESSENCE_ESSENTIALS_JAR_B64_PART3 repository secret" && exit 1)
           printf '%s%s%s' "$ESSENCE_ESSENTIALS_JAR_B64_PART1" "$ESSENCE_ESSENTIALS_JAR_B64_PART2" "$ESSENCE_ESSENTIALS_JAR_B64_PART3" | base64 --decode > "$RUNNER_TEMP/essence-essentials.jar"
-          (cd "$RUNNER_TEMP" && zip -q essence-essentials.zip essence-essentials.jar)
           api_keys=$(curl --fail-with-body --silent --show-error \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
@@ -246,16 +249,8 @@ jobs:
             --header "x-upsert: true" \
             --data-binary "@$RUNNER_TEMP/essence-essentials.jar" \
             "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essence-essentials.jar"
-          curl --fail-with-body --silent --show-error --output /dev/null \
-            --request POST \
-            --header "apikey: $storage_key" \
-            --header "Authorization: Bearer $storage_key" \
-            --header "Content-Type: application/zip" \
-            --header "x-upsert: true" \
-            --data-binary "@$RUNNER_TEMP/essence-essentials.zip" \
-            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essence-essentials.zip"
           unset storage_key api_keys ESSENCE_ESSENTIALS_JAR_B64_PART1 ESSENCE_ESSENTIALS_JAR_B64_PART2 ESSENCE_ESSENTIALS_JAR_B64_PART3
-          echo "Essence Essentials JAR and ZIP uploaded to private plugin storage."
+          echo "Essence Essentials JAR uploaded to private plugin storage."
       - name: Upload BaseDuels and Vortex archives to private downloads
         env:
           BASEDUELS_ZIP_B64: ${{ secrets.BASEDUELS_ZIP_B64 }}
@@ -266,13 +261,22 @@ jobs:
           VORTEX_ANTICHEAT_ZIP_B64_PART5: ${{ secrets.VORTEX_ANTICHEAT_ZIP_B64_PART5 }}
         run: |
           set -eu
-          trap 'rm -f "$RUNNER_TEMP/baseduels.zip" "$RUNNER_TEMP/vortex-anticheat.zip"' EXIT
+          trap 'rm -f "$RUNNER_TEMP/baseduels.zip" "$RUNNER_TEMP/baseduels.jar" "$RUNNER_TEMP/vortex-anticheat.zip" "$RUNNER_TEMP/vortex-anticheat.jar" "$RUNNER_TEMP/vortex-anticheat-source.zip" "$RUNNER_TEMP/vortex-anticheat-sources.jar"' EXIT
           test -n "$BASEDUELS_ZIP_B64" || (echo "Missing BASEDUELS_ZIP_B64 repository secret" && exit 1)
           for part in "$VORTEX_ANTICHEAT_ZIP_B64_PART1" "$VORTEX_ANTICHEAT_ZIP_B64_PART2" "$VORTEX_ANTICHEAT_ZIP_B64_PART3" "$VORTEX_ANTICHEAT_ZIP_B64_PART4" "$VORTEX_ANTICHEAT_ZIP_B64_PART5"; do
             test -n "$part" || (echo "Missing a VORTEX_ANTICHEAT_ZIP_B64_PART repository secret" && exit 1)
           done
           printf '%s' "$BASEDUELS_ZIP_B64" | base64 --decode > "$RUNNER_TEMP/baseduels.zip"
           printf '%s%s%s%s%s' "$VORTEX_ANTICHEAT_ZIP_B64_PART1" "$VORTEX_ANTICHEAT_ZIP_B64_PART2" "$VORTEX_ANTICHEAT_ZIP_B64_PART3" "$VORTEX_ANTICHEAT_ZIP_B64_PART4" "$VORTEX_ANTICHEAT_ZIP_B64_PART5" | base64 --decode > "$RUNNER_TEMP/vortex-anticheat.zip"
+          unzip -p "$RUNNER_TEMP/baseduels.zip" BaseDuels.jar > "$RUNNER_TEMP/baseduels.jar"
+          unzip -p "$RUNNER_TEMP/vortex-anticheat.zip" VortexAC-1.0.3.jar > "$RUNNER_TEMP/vortex-anticheat.jar"
+          unzip -p "$RUNNER_TEMP/vortex-anticheat.zip" VortexAC-1.0.3-source.zip > "$RUNNER_TEMP/vortex-anticheat-source.zip"
+          test -s "$RUNNER_TEMP/baseduels.jar" || (echo "BaseDuels JAR extraction failed" && exit 1)
+          test -s "$RUNNER_TEMP/vortex-anticheat.jar" || (echo "Vortex JAR extraction failed" && exit 1)
+          mkdir -p "$RUNNER_TEMP/vortex-source/META-INF"
+          unzip -q "$RUNNER_TEMP/vortex-anticheat-source.zip" -d "$RUNNER_TEMP/vortex-source"
+          printf 'Manifest-Version: 1.0\nCreated-By: Base Studios\n\n' > "$RUNNER_TEMP/vortex-source/META-INF/MANIFEST.MF"
+          (cd "$RUNNER_TEMP/vortex-source" && zip -q -r "$RUNNER_TEMP/vortex-anticheat-sources.jar" .)
           api_keys=$(curl --fail-with-body --silent --show-error \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
@@ -283,12 +287,27 @@ jobs:
               --request POST \
               --header "apikey: $storage_key" \
               --header "Authorization: Bearer $storage_key" \
-              --header "Content-Type: application/zip" \
+              --header "Content-Type: application/java-archive" \
               --header "x-upsert: true" \
-              --data-binary "@$RUNNER_TEMP/$object.zip" \
-              "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/$object.zip"
+              --data-binary "@$RUNNER_TEMP/$object.jar" \
+              "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/$object.jar"
           done
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --request POST \
+            --header "apikey: $storage_key" \
+            --header "Authorization: Bearer $storage_key" \
+            --header "Content-Type: application/java-archive" \
+            --header "x-upsert: true" \
+            --data-binary "@$RUNNER_TEMP/vortex-anticheat-sources.jar" \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/vortex-anticheat-sources.jar"
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --request DELETE \
+            --header "apikey: $storage_key" \
+            --header "Authorization: Bearer $storage_key" \
+            --header "Content-Type: application/json" \
+            --data '{"prefixes":["essencecore.zip","essence-essentials.zip","baseduels.zip","vortex-anticheat.zip"]}' \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads"
           unset storage_key api_keys BASEDUELS_ZIP_B64 VORTEX_ANTICHEAT_ZIP_B64_PART1 VORTEX_ANTICHEAT_ZIP_B64_PART2 VORTEX_ANTICHEAT_ZIP_B64_PART3 VORTEX_ANTICHEAT_ZIP_B64_PART4 VORTEX_ANTICHEAT_ZIP_B64_PART5
-          echo "BaseDuels and Vortex archives uploaded to private plugin storage."
+          echo "Plugin JARs and the Vortex source JAR uploaded; old plugin ZIPs removed."
       - name: Deploy Edge Functions
         run: supabase functions deploy --project-ref mluffosbqvkciwozvlzf --yes
