@@ -13,6 +13,7 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       LICENSE_KEY_SECRET: ${{ secrets.LICENSE_KEY_SECRET }}
       BASEDUELS_LICENSE_KEY_SECRET: ${{ secrets.BASEDUELS_LICENSE_KEY_SECRET }}
+      STORE_OWNER_EMAIL: ${{ secrets.STORE_OWNER_EMAIL }}
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
@@ -105,6 +106,28 @@ jobs:
             --arg name "$MIGRATION_NAME" \
             --rawfile query supabase/migrations/20261219193151_grant_store_owner_access.sql \
             '{name: $name, query: $query}')
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$request" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations"
+      - name: Grant requested store owner access
+        env:
+          MIGRATION_NAME: 20261220160000_grant_store_owner_by_email
+        run: |
+          set -eu
+          test -n "$STORE_OWNER_EMAIL" || (echo "Missing STORE_OWNER_EMAIL repository secret" && exit 1)
+          printf '%s' "$STORE_OWNER_EMAIL" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' || (echo "STORE_OWNER_EMAIL is not a valid email address" && exit 1)
+          history=$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations")
+          if printf '%s' "$history" | jq -e --arg name "$MIGRATION_NAME" 'any(.[]; .name == $name)' >/dev/null; then
+            echo "Store owner access migration already applied."
+            exit 0
+          fi
+          query=$(sed "s/__STORE_OWNER_EMAIL__/$STORE_OWNER_EMAIL/g" supabase/migrations/20261220160000_grant_store_owner_by_email.sql)
+          request=$(jq -n --arg name "$MIGRATION_NAME" --arg query "$query" '{name: $name, query: $query}')
           curl --fail-with-body --silent --show-error \
             --request POST \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
