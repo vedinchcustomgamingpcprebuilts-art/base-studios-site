@@ -11,7 +11,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=license-account-1" />
-  <link rel="stylesheet" href="account-setup.css?v=vortex-guide-1" />
   <link rel="icon" type="image/png" sizes="512x512" href="/base-studios-google.png" />
 </head>
 <body>
@@ -40,16 +39,6 @@
           <div class="account-license-heading"><div class="eyebrow dark-eyebrow"><span class="eyebrow-line"></span> SERVER ACTIVATION</div><h2 id="account-license-title">Your license keys</h2><p>Copy the matching key and verification URL into the plugin config on your server. Keep each key private.</p></div>
           <div class="account-licenses" data-account-licenses></div>
         </section>
-        <section class="account-setup-guide" data-vortex-setup hidden aria-labelledby="vortex-setup-title">
-          <div class="eyebrow dark-eyebrow"><span class="eyebrow-line"></span> VORTEX ANTI-CHEAT SETUP</div>
-          <h2 id="vortex-setup-title">Install and activate Vortex</h2>
-          <ol class="account-setup-steps">
-            <li><strong>Install the dependency.</strong> Add PacketEvents to your server separately.</li>
-            <li><strong>Install Vortex.</strong> Put <code>VortexAC-1.0.3.jar</code> in the server's <code>plugins</code> folder and start the server once. Vortex creates <code>plugins/VortexAC/config.yml</code> and remains disabled until you add a license key.</li>
-            <li><strong>Add your key.</strong> Stop the server, paste the key above under <code>license.key</code> in <code>plugins/VortexAC/config.yml</code>, then start the server again.</li>
-            <li><strong>Keep the activation IP in mind.</strong> The first successful check binds the key to the server's public outbound IP. Moving to a different IP requires resetting the binding in Supabase.</li>
-          </ol>
-        </section>
       </section>
     </section>
   </main>
@@ -64,6 +53,6 @@
   </dialog>
   <footer><a class="brand footer-brand" href="index.html"><picture class="brand-logo-picture"><source media="(max-width: 640px)" srcset="/base-studios-google.png" /><img class="company-brand-logo" src="/base-studios-google.png" alt="Base Studios" /></picture></a><span class="footer-note">Minecraft plugins, built for your server.</span><div class="footer-links"><a href="suites.html#suites">Plugin Suites</a><a href="index.html">Independent Plugins</a></div><span class="copyright">© 2026 BASE STUDIOS</span></footer>
   <script src="auth-config.js?v=store-auth-1"></script>
-  <script type="module" src="storefront.js?v=license-account-3"></script>
+  <script type="module" src="storefront.js?v=license-account-2"></script>
 </body>
 </html>
