@@ -14,6 +14,7 @@ const ownerBadge = document.querySelector("[data-account-owner]");
 const library = document.querySelector("[data-account-library]");
 const downloads = document.querySelector("[data-account-downloads]");
 const licenses = document.querySelector("[data-account-licenses]");
+const vortexSetup = document.querySelector("[data-vortex-setup]");
 const reviewDialog = document.querySelector("[data-review-dialog]");
 let checkoutStarted = false;
 
@@ -138,7 +139,9 @@ async function loadDownloads() {
   }
   if (ownerBadge) ownerBadge.hidden = data?.owner !== true;
   renderLicenseKeys(data?.licenseKeys || []);
-  for (const item of data?.downloads || []) {
+  const availableDownloads = data?.downloads || [];
+  if (vortexSetup) vortexSetup.hidden = !availableDownloads.some((item) => item.name === "Vortex Anti-Cheat");
+  for (const item of availableDownloads) {
     const card = document.createElement("article");
     card.className = "account-download-card";
     const title = document.createElement("h3");
