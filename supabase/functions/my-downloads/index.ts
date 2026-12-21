@@ -34,7 +34,6 @@ const fileBySku = {
   ],
   "vortex-anticheat": [
     { name: "Vortex Anti-Cheat (JAR)", path: "vortex-anticheat.jar", kind: "plugin" },
-    { name: "Vortex Anti-Cheat Source (JAR)", path: "vortex-anticheat-sources.jar", kind: "source" },
   ],
   baseduels: [
     { name: "BaseDuels (JAR)", path: "baseduels.jar", kind: "plugin" },

@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=trustpilot-review-1" />
-  <link rel="icon" type="image/png" href="base-studios-square.png?v=brand-assets-3" />
-  <link rel="apple-touch-icon" href="base-studios-square.png?v=brand-assets-3" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/base-studios-square.png?v=brand-assets-4" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/base-studios-square.png?v=brand-assets-4" />
 </head>
 <body class="success-page">
   <header class="site-header">
@@ -62,7 +62,7 @@
         if (!response.ok) throw new Error(data.error || "We could not verify this order yet.");
         message.textContent = "Your payment is confirmed. Download your plugin below. Save this order link to return to your files.";
         const downloads = (data.downloads || []).filter((item) => {
-          if (!item?.url || !item?.name) return false;
+          if (!item?.url || !item?.name || item.kind === "source") return false;
           try {
             const filePath = new URL(item.url, window.location.href).pathname.toLowerCase();
             return item.kind === "texture-pack" ? filePath.endsWith(".zip") : filePath.endsWith(".jar");
@@ -78,9 +78,7 @@
           link.rel = "noopener noreferrer";
           link.textContent = item.kind === "texture-pack"
             ? "Download texture pack ↓"
-            : item.kind === "source"
-              ? "Download source JAR ↓"
-              : `Download ${item.name} ↓`;
+            : `Download ${item.name} ↓`;
           link.addEventListener("click", () => requestAnimationFrame(() => {
             if (!reviewDialog.open) reviewDialog.showModal();
           }));

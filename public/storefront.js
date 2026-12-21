@@ -139,7 +139,7 @@ async function loadDownloads() {
   if (ownerBadge) ownerBadge.hidden = data?.owner !== true;
   renderLicenseKeys(data?.licenseKeys || []);
   const accountDownloads = (data?.downloads || []).filter((item) => {
-    if (!item?.url || !item?.name) return false;
+    if (!item?.url || !item?.name || item.kind === "source") return false;
     try {
       const filePath = new URL(item.url, window.location.href).pathname.toLowerCase();
       return item.kind === "texture-pack" ? filePath.endsWith(".zip") : filePath.endsWith(".jar");
@@ -155,11 +155,7 @@ async function loadDownloads() {
     const link = document.createElement("a");
     link.className = "button button-light";
     link.href = item.url;
-    link.textContent = item.kind === "texture-pack"
-      ? "Download texture pack ↘"
-      : item.kind === "source"
-        ? "Download source JAR ↘"
-        : "Download plugin JAR ↘";
+    link.textContent = item.kind === "texture-pack" ? "Download texture pack ↘" : "Download plugin JAR ↘";
     link.setAttribute("download", "");
     link.target = "_blank";
     link.rel = "noopener noreferrer";
