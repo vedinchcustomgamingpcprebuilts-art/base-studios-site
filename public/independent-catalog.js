@@ -9,7 +9,7 @@ const products = [
     versions: ["1.21.11"],
     priceCents: 399,
     salePriceCents: 199,
-    href: "essence.html",
+    href: "essencecore.html",
     artClass: "essence-core-art",
     coverImage: "essencecore-cover.png",
     coverAlt: "EssenceCore independent product cover",
