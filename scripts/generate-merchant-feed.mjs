@@ -6,7 +6,7 @@ const saleActive = Date.now() < Date.parse("2027-02-01T05:00:00Z");
 const products = [
   { id: "essencecore", title: "EssenceCore", description: "Custom Minecraft Fabric SMP mod with races, abilities and progression.", page: "essencecore.html", image: "essencecore-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
   { id: "essence-essentials", title: "Essence Essentials", description: "Essence Essentials puts the tools your SMP needs in one mod: homes, warps, teleport requests, kits, and staff commands.", page: "essence-essentials.html", image: "essence-essentials-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
-  { id: "baseduels", title: "BaseDuels", description: "Ranked PvP matchmaking and player duels for Minecraft Paper servers.", page: "baseduels.html", image: "baseduels-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
+  { id: "baseduels", title: "BaseDuels", description: "Ranked PvP matchmaking and player duels for Minecraft Paper servers.", page: "baseduels.html", image: "baseduels-product.png", price: "3.99", sale: saleActive ? "1.99" : null },
   { id: "vortex-anticheat", title: "Vortex Anti-Cheat", description: "Minecraft anti-cheat plugin for Paper and Purpur servers.", page: "vortex.html", image: "vortex-anticheat-cover.png", price: "14.99", sale: "7.99" },
   { id: "essence-suite", title: "EssenceSMP Plugin Suite", description: "The EssenceCore and Essence Essentials mods together for your Minecraft SMP.", page: "essence.html", image: "essence-suite.png", price: "7.98", sale: saleActive ? "3.98" : "7.74" },
 ];
@@ -22,3 +22,4 @@ const items = products.map((p) => {
 });
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n  <channel>\n    <title>Base Studios</title>\n    <link>${base}</link>\n    <description>Base Studios product catalog</description>\n${items.join("\n")}\n  </channel>\n</rss>\n`;
 writeFileSync(fileURLToPath(new URL("../public/merchant-feed.xml", import.meta.url)), xml);
+
