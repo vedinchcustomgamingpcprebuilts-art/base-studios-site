@@ -1,5 +1,6 @@
 import Stripe from "npm:stripe@18.0.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { syncByIntent, syncPurchase } from "../_shared/stripe-purchase.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "sk_missing");
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
@@ -57,16 +58,19 @@ Deno.serve(async (request) => {
           p_payment_intent_id: paymentIntentId,
         });
         if (error) throw error;
+        const { data: purchase, error: lookupError } = await admin.from("store_purchases")
+          .select("id, stripe_checkout_session_id, stripe_payment_intent_id")
+          .eq("stripe_checkout_session_id", session.id).single();
+        if (lookupError) throw lookupError;
+        await syncPurchase(stripe, admin, purchase);
       }
-    } else if (event.type === "charge.refunded") {
-      const eventCharge = event.data.object as Stripe.Charge;
-      const charge = await stripe.charges.retrieve(eventCharge.id);
-      if (charge.amount_refunded >= charge.amount && typeof charge.payment_intent === "string") {
-        const { error } = await admin.rpc("revoke_refunded_purchase", {
-          p_event_id: event.id,
-          p_payment_intent_id: charge.payment_intent,
-        });
-        if (error) throw error;
+    } else if (["charge.refunded", "refund.updated", "charge.dispute.created", "charge.dispute.updated", "charge.dispute.closed", "charge.dispute.funds_withdrawn", "charge.dispute.funds_reinstated"].includes(event.type)) {
+      const object = event.data.object as Stripe.Charge | Stripe.Refund | Stripe.Dispute;
+      const chargeId = object.object === "charge" ? object.id : typeof object.charge === "string" ? object.charge : object.charge?.id;
+      if (chargeId) {
+        const charge = await stripe.charges.retrieve(chargeId);
+        const intentId = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+        if (intentId) await syncByIntent(stripe, admin, intentId);
       }
     }
     return Response.json({ received: true });

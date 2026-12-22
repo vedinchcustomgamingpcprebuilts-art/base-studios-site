@@ -1,0 +1,47 @@
+name: Deploy owner purchase history
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+      - name: Apply purchase history migration
+        run: |
+          set -eu
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          name=20261222100000_owner_purchase_history
+          endpoint=https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations
+          history=$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$endpoint")
+          if ! printf '%s' "$history" | jq -e --arg name "$name" 'any(.[]; .name == $name)' >/dev/null; then
+            request=$(jq -n --arg name "$name" --rawfile query "supabase/migrations/$name.sql" '{name: $name, query: $query}')
+            curl --fail-with-body --silent --show-error --output /dev/null -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' --data "$request" "$endpoint"
+          fi
+      - name: Deploy purchase history and webhook
+        run: |
+          supabase functions deploy stripe-webhook --project-ref mluffosbqvkciwozvlzf --yes
+          supabase functions deploy owner-purchases --project-ref mluffosbqvkciwozvlzf --yes
+      - name: Subscribe existing Stripe webhook to refund and dispute events
+        run: |
+          set -eu
+          keys=$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" 'https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true')
+          key=$(printf '%s' "$keys" | jq -er '[.[] | select(.name == "service_role")][0].api_key')
+          echo "::add-mask::$key"
+          result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H "apikey: $key" -H 'Content-Type: application/json' --data '{}' 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
+          printf '%s' "$result" | jq -e '.configured == true' >/dev/null
+          echo "Existing Stripe webhook subscriptions updated."
+          before=null
+          while :; do
+            body=$(jq -n --argjson before "$before" '{backfill:true, before:$before}')
+            result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H "apikey: $key" -H 'Content-Type: application/json' --data "$body" 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
+            before=$(printf '%s' "$result" | jq -c '.nextCursor')
+            [ "$before" != null ] || break
+          done
+          echo "Historical purchase payments synchronized."

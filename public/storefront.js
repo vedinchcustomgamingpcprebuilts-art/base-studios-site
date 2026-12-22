@@ -11,6 +11,7 @@ const signinActions = document.querySelector("[data-signin-actions]");
 const signoutButton = document.querySelector("[data-signout]");
 const identity = document.querySelector("[data-account-identity]");
 const ownerBadge = document.querySelector("[data-account-owner]");
+const ownerHistoryLink = document.querySelector("[data-owner-history-link]");
 const library = document.querySelector("[data-account-library]");
 const downloads = document.querySelector("[data-account-downloads]");
 const licenses = document.querySelector("[data-account-licenses]");
@@ -126,6 +127,7 @@ async function loadDownloads() {
   downloads.replaceChildren();
   if (error) {
     if (ownerBadge) ownerBadge.hidden = true;
+    if (ownerHistoryLink) ownerHistoryLink.hidden = true;
     if (licenses) {
       licenses.replaceChildren();
       const message = document.createElement("p");
@@ -137,6 +139,7 @@ async function loadDownloads() {
     return;
   }
   if (ownerBadge) ownerBadge.hidden = data?.owner !== true;
+  if (ownerHistoryLink) ownerHistoryLink.hidden = data?.owner !== true;
   renderLicenseKeys(data?.licenseKeys || []);
   const accountDownloads = (data?.downloads || []).filter((item) => {
     if (!item?.url || !item?.name || item.kind === "source") return false;
@@ -204,6 +207,7 @@ async function renderAccount() {
     if (signinActions) signinActions.hidden = false;
     if (signoutButton) signoutButton.hidden = true;
     if (ownerBadge) ownerBadge.hidden = true;
+    if (ownerHistoryLink) ownerHistoryLink.hidden = true;
     if (identity) identity.hidden = true;
     if (library) library.hidden = true;
     setStatus("Sign in with Google or Discord. Your first sign-in creates your account.");
@@ -266,6 +270,7 @@ signoutButton?.addEventListener("click", async () => {
   await supabase.auth.signOut();
   if (identity) identity.hidden = true;
   if (ownerBadge) ownerBadge.hidden = true;
+    if (ownerHistoryLink) ownerHistoryLink.hidden = true;
   if (downloads) downloads.replaceChildren();
   renderAccount();
 });
