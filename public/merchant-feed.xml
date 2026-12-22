@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Base Studios</title>
+    <link>https://basestudios.org</link>
+    <description>Base Studios product catalog</description>
+    <item>
+      <g:id>essencecore</g:id>
+      <g:title>EssenceCore</g:title>
+      <g:description>Custom Minecraft Fabric SMP mod with races, abilities and progression.</g:description>
+      <g:link>https://basestudios.org/essencecore.html</g:link>
+      <g:image_link>https://basestudios.org/essencecore-cover.png</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Base Studios</g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:price>3.99 USD</g:price>
+      <g:sale_price>1.99 USD</g:sale_price>
+    </item>
+    <item>
+      <g:id>essence-essentials</g:id>
+      <g:title>Essence Essentials</g:title>
+      <g:description>Essence Essentials puts the tools your SMP needs in one mod: homes, warps, teleport requests, kits, and staff commands.</g:description>
+      <g:link>https://basestudios.org/essence-essentials.html</g:link>
+      <g:image_link>https://basestudios.org/essence-essentials-cover.png</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Base Studios</g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:price>3.99 USD</g:price>
+      <g:sale_price>1.99 USD</g:sale_price>
+    </item>
+    <item>
+      <g:id>baseduels</g:id>
+      <g:title>BaseDuels</g:title>
+      <g:description>Ranked PvP matchmaking and player duels for Minecraft Paper servers.</g:description>
+      <g:link>https://basestudios.org/baseduels.html</g:link>
+      <g:image_link>https://basestudios.org/baseduels-cover.png</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Base Studios</g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:price>3.99 USD</g:price>
+      <g:sale_price>1.99 USD</g:sale_price>
+    </item>
+    <item>
+      <g:id>vortex-anticheat</g:id>
+      <g:title>Vortex Anti-Cheat</g:title>
+      <g:description>Minecraft anti-cheat plugin for Paper and Purpur servers.</g:description>
+      <g:link>https://basestudios.org/vortex.html</g:link>
+      <g:image_link>https://basestudios.org/vortex-anticheat-cover.png</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Base Studios</g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:price>14.99 USD</g:price>
+      <g:sale_price>7.99 USD</g:sale_price>
+    </item>
+    <item>
+      <g:id>essence-suite</g:id>
+      <g:title>EssenceSMP Plugin Suite</g:title>
+      <g:description>The EssenceCore and Essence Essentials mods together for your Minecraft SMP.</g:description>
+      <g:link>https://basestudios.org/essence.html</g:link>
+      <g:image_link>https://basestudios.org/essence-suite.png</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Base Studios</g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:price>7.98 USD</g:price>
+      <g:sale_price>3.98 USD</g:sale_price>
+    </item>
+  </channel>
+</rss>
