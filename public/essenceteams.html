@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content="EssenceTeams is a standalone Fabric mod for Minecraft 1.21.11 with team invitations, shared homes, chat, alliances, levels and leaderboards." />
+  <meta name="description" content="EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups." />
   <link rel="canonical" href="https://basestudios.org/essenceteams.html" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta property="og:type" content="product" />
   <meta property="og:site_name" content="Base Studios" />
   <meta property="og:title" content="EssenceTeams Fabric Mod — Base Studios" />
-  <meta property="og:description" content="Standalone Minecraft team management, shared homes, chat, alliances and progression." />
+  <meta property="og:description" content="EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups." />
   <meta property="og:url" content="https://basestudios.org/essenceteams.html" />
   <meta property="og:image" content="https://basestudios.org/essenceteams-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>EssenceTeams Fabric Mod — Base Studios</title>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"EssenceTeams","description":"Standalone Minecraft Fabric team mod with shared homes, team chat, alliances, levels and leaderboards.","image":"https://basestudios.org/essenceteams-cover.png","brand":{"@type":"Brand","name":"Base Studios"},"offers":{"@type":"Offer","url":"https://basestudios.org/essenceteams.html","priceCurrency":"USD","price":"1.99","priceValidUntil":"2027-01-31","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","priceType":"https://schema.org/StrikethroughPrice","price":"3.99","priceCurrency":"USD"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"EssenceTeams","description":"EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups.","image":"https://basestudios.org/essenceteams-cover.png","brand":{"@type":"Brand","name":"Base Studios"},"offers":{"@type":"Offer","url":"https://basestudios.org/essenceteams.html","priceCurrency":"USD","price":"1.99","priceValidUntil":"2027-01-31","availability":"https://schema.org/InStock","priceSpecification":{"@type":"UnitPriceSpecification","priceType":"https://schema.org/StrikethroughPrice","price":"3.99","priceCurrency":"USD"}}}</script>
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="essentials-permissions.css?v=permissions-1" />
 </head>
 <body>
   <header class="site-header">
@@ -38,7 +39,7 @@
       <article class="suite-detail">
         <span class="product-category">ESSENCETEAMS · FABRIC · MINECRAFT 1.21.11</span>
         <div class="vortex-overview">
-          <p class="plugin-summary">EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups. It also includes team levels, leaderboards, LuckPerms support, and admin commands to keep everything running smoothly.</p>
+          <p class="plugin-summary">EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups.</p>
           <div class="plugin-facts">
             <section><span class="product-category">01 / TEAMS</span><h3>Create and manage teams</h3><p>Leaders manage invitations, roles, ownership, team settings and shared homes. Members can leave, respond to invitations and use permitted team features.</p></section>
             <section><span class="product-category">02 / COMMUNICATION</span><h3>Chat and alliances</h3><p>Use team chat, request alliances and control friendly fire. Team and staff permissions are checked on the server.</p></section>
@@ -54,8 +55,9 @@
                 <div class="dependency-item"><dt>Required mod</dt><dd>Fabric API 0.141.7+1.21.11 or compatible newer release</dd></div>
                 <div class="dependency-item"><dt>Optional permissions</dt><dd>LuckPerms for Fabric</dd></div>
               </dl>
-              <div class="dependency-notes"><p>Install the JAR in the server's mods folder. No EssenceTeams client mod is required. Paper, Purpur, Spigot, Forge and NeoForge are not supported.</p><p>A valid EssenceTeams license key is configured in config/essenceteams.json. The existing Base Studios license service binds the first successful verification to the server's public IP. Contact support to reset a binding after moving servers.</p></div>
+              <div class="dependency-notes"><p>Install the JAR in the server's mods folder. No EssenceTeams client mod is required. Paper, Purpur, Spigot, Forge and NeoForge are not supported.</p></div>
             </section>
+            <section class="essentials-permission-panel" aria-label="EssenceTeams permission IDs"><span class="product-category">ESSENCETEAMS LUCKPERMS PERMISSION IDS</span><ul class="essentials-permission-list"><li><code>essenceteams.use</code></li><li><code>essenceteams.create</code></li><li><code>essenceteams.disband</code></li><li><code>essenceteams.rename</code></li><li><code>essenceteams.description</code></li><li><code>essenceteams.info</code></li><li><code>essenceteams.list</code></li><li><code>essenceteams.search</code></li><li><code>essenceteams.invite</code></li><li><code>essenceteams.accept</code></li><li><code>essenceteams.deny</code></li><li><code>essenceteams.leave</code></li><li><code>essenceteams.kick</code></li><li><code>essenceteams.invites</code></li><li><code>essenceteams.invite.revoke</code></li><li><code>essenceteams.role</code></li><li><code>essenceteams.promote</code></li><li><code>essenceteams.demote</code></li><li><code>essenceteams.transfer</code></li><li><code>essenceteams.manage</code></li><li><code>essenceteams.chat</code></li><li><code>essenceteams.chat.toggle</code></li><li><code>essenceteams.home</code></li><li><code>essenceteams.home.set</code></li><li><code>essenceteams.home.delete</code></li><li><code>essenceteams.progression</code></li><li><code>essenceteams.level</code></li><li><code>essenceteams.allies</code></li><li><code>essenceteams.friendlyfire</code></li><li><code>essenceteams.top</code></li><li><code>essenceteams.admin</code></li><li><code>essenceteams.admin.reload</code></li><li><code>essenceteams.admin.disband</code></li><li><code>essenceteams.admin.delete</code></li><li><code>essenceteams.admin.forcejoin</code></li><li><code>essenceteams.admin.forceleave</code></li><li><code>essenceteams.admin.info</code></li><li><code>essenceteams.admin.debug</code></li></ul></section>
           </div>
         </div>
         <div class="suite-purchase" id="essenceteams-purchase"><div class="sale-pricing" data-sale-pricing data-regular-cents="399" data-sale-cents="199"><s data-sale-original>$3.99</s><strong data-sale-current>$1.99</strong><span class="discount-label" data-sale-badge>50% OFF</span></div>

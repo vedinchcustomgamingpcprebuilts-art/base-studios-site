@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 const base = "https://basestudios.org";
 const saleActive = Date.now() < Date.parse("2027-02-01T05:00:00Z");
 const products = [
-  { id: "essenceteams", title: "EssenceTeams", description: "Standalone Minecraft Fabric team mod with shared homes, team chat, alliances, levels and leaderboards.", page: "essenceteams.html", image: "essenceteams-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
+  { id: "essenceteams", title: "EssenceTeams", description: "EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups.", page: "essenceteams.html", image: "essenceteams-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
   { id: "essencecore", title: "EssenceCore", description: "EssenceCore adds unique races, unlockable abilities, and an Essence Shard progression system to your SMP. It also includes custom crafting, combat logging protection, staff tools, voice chat support, and performance mods in one package.", page: "essencecore.html", image: "essencecore-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
   { id: "essence-essentials", title: "Essence Essentials", description: "Essence Essentials puts the tools your SMP needs in one mod: homes, warps, teleport requests, kits, and staff commands.", page: "essence-essentials.html", image: "essence-essentials-cover.png", price: "3.99", sale: saleActive ? "1.99" : null },
   { id: "baseduels", title: "BaseDuels", description: "Ranked PvP matchmaking and player duels for Minecraft Paper servers.", page: "baseduels.html", image: "baseduels-product.png", price: "3.99", sale: saleActive ? "1.99" : null },

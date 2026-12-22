@@ -3,7 +3,7 @@ const products = [
   {
     name: "EssenceTeams",
     suite: "ESSENCESMP PLUGIN SUITE",
-    description: "EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups. It also includes team levels, leaderboards, LuckPerms support, and admin commands to keep everything running smoothly.",
+    description: "EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups.",
     platform: "FABRIC · MINECRAFT 1.21.11 · SERVER-SIDE",
     software: ["Fabric"],
     versions: ["1.21.11"],
