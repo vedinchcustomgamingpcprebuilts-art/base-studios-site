@@ -17,12 +17,14 @@ const products: Record<string, CheckoutProduct> = {
     items: [{ price: "price_1UoY7w04BXA6W325fJ3srWzZ", amount: 1499 }],
     returnPath: "/vortex.html#vortex-anti-cheat",
   },
+  essenceteams: { items: [{ price: "price_1Upab904BXA6W325Ot1aKNLM", salePrice: "price_1UpabG04BXA6W325bOR0CYvQ", amount: 399 }], returnPath: "/essenceteams.html" },
   baseduels: {
     items: [{ price: "price_1UoSbw04BXA6W325hTgEdcH1", amount: 399 }],
     returnPath: "/baseduels.html#baseduels",
   },
   "essence-suite": {
     items: [
+      { price: "price_1Upab904BXA6W325Ot1aKNLM", salePrice: "price_1UpabG04BXA6W325bOR0CYvQ", amount: 399 },
       { price: "STRIPE_PRICE_ESSENCECORE", salePrice: "price_1UoXnm04BXA6W325CLv2pFxD", amount: 399 },
       { price: "price_1UoX0R04BXA6W325jeUqLKAh", salePrice: "price_1UoXnn04BXA6W325eLlumDIh", amount: 399 },
     ],
@@ -56,7 +58,7 @@ Deno.serve(async (request) => {
 
   const saleActive = Date.now() < newYearSaleEndsAt;
   const configuredPrices = products[sku].items.map((item) =>
-    sku === "essence-suite" && saleActive && item.salePrice ? item.salePrice : item.price
+    saleActive && item.salePrice ? item.salePrice : item.price
   );
   const resolvedPriceIds = configuredPrices.map((configuredPrice) =>
     configuredPrice.startsWith("price_") ? configuredPrice : Deno.env.get(configuredPrice)
@@ -70,7 +72,7 @@ Deno.serve(async (request) => {
     const stripe = new Stripe(stripeKey);
     const prices = await Promise.all(resolvedPriceIds.map((priceId) => stripe.prices.retrieve(priceId!)));
     const expectedSubtotal = products[sku].items.reduce((total, item) => {
-      const expectedPrice = sku === "essence-suite" && saleActive && item.salePrice ? 199 : item.amount;
+      const expectedPrice = saleActive && item.salePrice ? 199 : item.amount;
       return total + expectedPrice;
     }, 0);
     const retrievedSubtotal = prices.reduce((total, price) => total + (price.unit_amount || 0), 0);
@@ -84,6 +86,8 @@ Deno.serve(async (request) => {
       line_items: resolvedPriceIds.map((price) => ({ price: price!, quantity: 1 })),
       ...(sku === "vortex-anticheat"
         ? { discounts: [{ coupon: vortexAntiCheatSaleCoupon }] }
+        : saleActive && sku === "essenceteams"
+        ? {}
         : saleActive && sku === "essence-suite"
         ? {}
         : saleActive && (sku === "essencecore" || sku === "essence-essentials" || sku === "baseduels")

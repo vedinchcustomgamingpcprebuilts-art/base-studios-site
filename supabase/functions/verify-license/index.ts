@@ -19,7 +19,7 @@ function reply(
 
 const entitlingSkus: Record<EssenceLicenseProduct, string[]> = {
   essencecore: ["essencecore", "essence-suite"],
-  essenceteams: ["essenceteams"],
+  essenceteams: ["essenceteams", "essence-suite"],
   essenceessentials: ["essence-essentials", "essence-suite"],
   "vortex-anticheat": ["vortex-anticheat"],
 };

@@ -52,3 +52,5 @@ jobs:
         run: |
           supabase functions deploy verify-license --project-ref mluffosbqvkciwozvlzf --yes
           supabase functions deploy my-downloads --project-ref mluffosbqvkciwozvlzf --yes
+          supabase functions deploy stripe-webhook --project-ref mluffosbqvkciwozvlzf --yes
+          supabase functions deploy create-checkout-session --project-ref mluffosbqvkciwozvlzf --yes

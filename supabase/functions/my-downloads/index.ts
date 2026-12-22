@@ -17,7 +17,7 @@ const productsBySku: Record<string, EssenceLicenseProduct[]> = {
   essencecore: ["essencecore"],
   essenceteams: ["essenceteams"],
   "essence-essentials": ["essenceessentials"],
-  "essence-suite": ["essencecore", "essenceessentials"],
+  "essence-suite": ["essencecore", "essenceessentials", "essenceteams"],
   "vortex-anticheat": ["vortex-anticheat"],
 };
 
@@ -34,6 +34,7 @@ const fileBySku = {
     { name: "EssenceCore (JAR)", path: "essencecore.jar", kind: "plugin" },
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
     { name: "Essence Essentials (JAR)", path: "essence-essentials.jar", kind: "plugin" },
+    { name: "EssenceTeams (JAR)", path: "essenceteams.jar", kind: "plugin" },
   ],
   "vortex-anticheat": [
     { name: "Vortex Anti-Cheat (JAR)", path: "vortex-anticheat.jar", kind: "plugin" },

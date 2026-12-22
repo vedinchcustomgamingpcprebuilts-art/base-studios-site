@@ -9,7 +9,8 @@ const expectedAmounts: Record<string, number[]> = {
   // Keep already-open checkouts valid while new sessions use the $14.99 price plus coupon.
   "vortex-anticheat": [799, 1499],
   baseduels: [399],
-  "essence-suite": [798, 398],
+  essenceteams: [399, 199],
+  "essence-suite": [798, 398, 1197, 597],
 };
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -41,7 +42,7 @@ Deno.serve(async (request) => {
       if (session.payment_status === "paid") {
         const userId = session.metadata?.user_id;
         const sku = session.metadata?.sku;
-        if (!userId || !["essencecore", "essence-essentials", "vortex-anticheat", "baseduels", "essence-suite"].includes(sku || "") || session.mode !== "payment") {
+        if (!userId || !["essencecore", "essence-essentials", "essenceteams", "vortex-anticheat", "baseduels", "essence-suite"].includes(sku || "") || session.mode !== "payment") {
           return new Response("Checkout metadata is incomplete.", { status: 400 });
         }
         if (session.currency !== "usd" || !expectedAmounts[sku!].includes(session.amount_subtotal || 0)) {

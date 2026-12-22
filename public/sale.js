@@ -31,11 +31,12 @@
   });
 
   const productPrices = {
+    "EssenceTeams": { regular: "3.99", sale: "1.99" },
     "EssenceCore": { regular: "3.99", sale: "1.99" },
     "Essence Essentials": { regular: "3.99", sale: "1.99" },
     "BaseDuels": { regular: "3.99", sale: "1.99" },
     "Vortex Anti-Cheat": { regular: "14.99", sale: "7.99", ongoing: true },
-    "EssenceSMP Plugin Suite": { regular: "7.98", sale: "3.98", bundle: "7.74" },
+    "EssenceSMP Plugin Suite": { regular: "11.97", sale: "5.97", bundle: "11.61" },
   };
   document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
     try {
