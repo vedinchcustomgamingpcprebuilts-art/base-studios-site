@@ -17,7 +17,7 @@ const products = [
   {
     name: "EssenceCore",
     suite: "ESSENCESMP PLUGIN SUITE",
-    description: "The core Fabric mod for the official Essence SMP on YouTube, with races, shard progression, custom abilities, and Mythic weapons.",
+    description: "EssenceCore adds unique races, unlockable abilities, and an Essence Shard progression system to your SMP. It also includes custom crafting, combat logging protection, staff tools, voice chat support, and performance mods in one package.",
     platform: "FABRIC · MINECRAFT 1.21.11",
     software: ["Fabric"],
     versions: ["1.21.11"],

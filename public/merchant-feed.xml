@@ -20,7 +20,7 @@
     <item>
       <g:id>essencecore</g:id>
       <g:title>EssenceCore</g:title>
-      <g:description>Custom Minecraft Fabric SMP mod with races, abilities and progression.</g:description>
+      <g:description>EssenceCore adds unique races, unlockable abilities, and an Essence Shard progression system to your SMP. It also includes custom crafting, combat logging protection, staff tools, voice chat support, and performance mods in one package.</g:description>
       <g:link>https://basestudios.org/essencecore.html</g:link>
       <g:image_link>https://basestudios.org/essencecore-cover.png</g:image_link>
       <g:availability>in_stock</g:availability>
