@@ -28,14 +28,21 @@ async function backfillHistory(before: string | null): Promise<Response> {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } });
   const { data, error } = await admin.rpc("owner_purchase_history", { p_before: before, p_limit: 21 });
-  if (error) throw error;
+  if (error) return Response.json({ error: "history_query", code: error.code }, { status: 500 });
   const rows = (data || []).slice(0, 20);
   const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
+  const failures: string[] = [];
   for (let i = 0; i < rows.length; i += 4) {
     await Promise.all(rows.slice(i, i + 4).filter((row: { payment_synced_at: string | null }) => !row.payment_synced_at)
-      .map((row: Parameters<typeof syncPurchase>[2]) => syncPurchase(stripe, admin, row)));
+      .map(async (row: Parameters<typeof syncPurchase>[2]) => {
+        try { await syncPurchase(stripe, admin, row); }
+        catch (error) {
+          const code = typeof error === "object" && error && "code" in error ? String(error.code) : "sync_error";
+          failures.push(/^[a-zA-Z0-9_]{1,64}$/.test(code) ? code : "sync_error");
+        }
+      }));
   }
-  return Response.json({ nextCursor: (data || []).length > 20 ? String(rows[19].id) : null });
+  return Response.json({ nextCursor: (data || []).length > 20 ? String(rows[19].id) : null, failures });
 }
 
 Deno.serve(async (request) => {
@@ -50,7 +57,7 @@ Deno.serve(async (request) => {
       if (body.backfill === true) return await backfillHistory(body.before || null);
       return await configureWebhook();
     }
-    catch { return Response.json({ configured: false, error: "Stripe webhook configuration failed." }, { status: 502 }); }
+    catch { return Response.json({ configured: false, error: "Setup failed." }, { status: 502 }); }
   }
   const user = await requireUser(request);
   if (!user) return jsonResponse({ error: "Sign in to continue." }, 401, origin);

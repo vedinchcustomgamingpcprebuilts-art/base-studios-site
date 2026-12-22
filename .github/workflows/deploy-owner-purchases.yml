@@ -41,7 +41,12 @@ jobs:
           before=null
           while :; do
             body=$(jq -n --argjson before "$before" '{backfill:true, before:$before}')
-            result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H 'Content-Type: application/json' --data "$body" 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
+            result=$(curl --silent --show-error -X POST -H "Authorization: Bearer $key" -H 'Content-Type: application/json' --data "$body" 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
+            if ! printf '%s' "$result" | jq -e 'has("nextCursor")' >/dev/null; then
+              printf '%s' "$result" | jq -c '{error,code}' ; exit 1
+            fi
+            failures=$(printf '%s' "$result" | jq -c '.failures // []')
+            if [ "$failures" != '[]' ]; then echo "Historical sync error codes: $failures"; exit 1; fi
             before=$(printf '%s' "$result" | jq -c '.nextCursor')
             [ "$before" != null ] || break
           done
