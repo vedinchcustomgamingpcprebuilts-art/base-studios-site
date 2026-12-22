@@ -11,3 +11,4 @@
 .essenceteams-overview .essentials-permission-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 12px}
 .essenceteams-overview .essentials-permission-list code{overflow-wrap:normal;word-break:normal}
 @media(max-width:480px){.essenceteams-overview .essentials-permission-list code{overflow-wrap:anywhere}}
+#essenceteams .individual-plugin-logo{object-fit:contain;background:#09090d}

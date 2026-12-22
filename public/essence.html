@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=new-year-sale-1" />
-  <link rel="stylesheet" href="essentials-permissions.css?v=permissions-1" />
+  <link rel="stylesheet" href="essentials-permissions.css?v=teams-layout-2" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192x192.png" />
 </head>
@@ -176,7 +176,28 @@
       </div>
       <article class="suite-detail">
         <span class="product-category">FABRIC SERVER MOD · MINECRAFT 1.21.11</span>
-        <p class="plugin-summary">EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups.</p>
+        <div class="vortex-overview essenceteams-overview">
+          <p class="plugin-summary">EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups.</p>
+          <div class="plugin-facts">
+            <section><span class="product-category">01 / TEAMS</span><h3>Create and manage teams</h3><p>Leaders manage invitations, roles, ownership, team settings and shared homes. Members can leave, respond to invitations and use permitted team features.</p></section>
+            <section><span class="product-category">02 / COMMUNICATION</span><h3>Chat and alliances</h3><p>Use team chat, request alliances and control friendly fire. Team and staff permissions are checked on the server.</p></section>
+            <section><span class="product-category">03 / PROGRESSION</span><h3>Levels and rankings</h3><p>Track team experience, levels, combat statistics and leaderboards. Configure XP sources, shared-home limits and role access.</p></section>
+            <section><span class="product-category">04 / MANAGEMENT</span><h3>Menus and administration</h3><p>Open the team menu with /team and use /teamadmin for authorized administration. LuckPerms can manage permission nodes.</p></section>
+            <section class="essence-dependencies essentials-dependencies">
+              <span class="product-category">05 / DEPENDENCIES</span><h3>Fabric server requirements</h3>
+              <p>EssenceTeams is a standalone server-side mod. It does not require EssenceCore or Essence Essentials.</p>
+              <dl class="dependency-list">
+                <div class="dependency-item"><dt>Minecraft</dt><dd>Java Edition 1.21.11 only</dd></div>
+                <div class="dependency-item"><dt>Java</dt><dd>21 or newer</dd></div>
+                <div class="dependency-item"><dt>Fabric Loader</dt><dd>0.18.6 or newer</dd></div>
+                <div class="dependency-item"><dt>Required mod</dt><dd>Fabric API 0.141.7+1.21.11 or compatible newer release</dd></div>
+                <div class="dependency-item"><dt>Optional permissions</dt><dd>LuckPerms for Fabric</dd></div>
+              </dl>
+              <div class="dependency-notes"><p>Install the JAR in the server's mods folder. No EssenceTeams client mod is required. Paper, Purpur, Spigot, Forge and NeoForge are not supported.</p></div>
+            </section>
+            <section class="essentials-permission-panel" aria-label="EssenceTeams permission IDs"><span class="product-category">ESSENCETEAMS LUCKPERMS PERMISSION IDS</span><ul class="essentials-permission-list"><li><code>essenceteams.use</code></li><li><code>essenceteams.create</code></li><li><code>essenceteams.disband</code></li><li><code>essenceteams.rename</code></li><li><code>essenceteams.description</code></li><li><code>essenceteams.info</code></li><li><code>essenceteams.list</code></li><li><code>essenceteams.search</code></li><li><code>essenceteams.invite</code></li><li><code>essenceteams.accept</code></li><li><code>essenceteams.deny</code></li><li><code>essenceteams.leave</code></li><li><code>essenceteams.kick</code></li><li><code>essenceteams.invites</code></li><li><code>essenceteams.invite.revoke</code></li><li><code>essenceteams.role</code></li><li><code>essenceteams.promote</code></li><li><code>essenceteams.demote</code></li><li><code>essenceteams.transfer</code></li><li><code>essenceteams.manage</code></li><li><code>essenceteams.chat</code></li><li><code>essenceteams.chat.toggle</code></li><li><code>essenceteams.home</code></li><li><code>essenceteams.home.set</code></li><li><code>essenceteams.home.delete</code></li><li><code>essenceteams.progression</code></li><li><code>essenceteams.level</code></li><li><code>essenceteams.allies</code></li><li><code>essenceteams.friendlyfire</code></li><li><code>essenceteams.top</code></li><li><code>essenceteams.admin</code></li><li><code>essenceteams.admin.reload</code></li><li><code>essenceteams.admin.disband</code></li><li><code>essenceteams.admin.delete</code></li><li><code>essenceteams.admin.forcejoin</code></li><li><code>essenceteams.admin.forceleave</code></li><li><code>essenceteams.admin.info</code></li><li><code>essenceteams.admin.debug</code></li></ul></section>
+          </div>
+        </div>
         <div class="suite-purchase" data-bundle-item data-product-name="EssenceTeams" data-price-cents="399" data-sale-price-cents="199"><div class="sale-pricing" data-sale-pricing data-regular-cents="399" data-sale-cents="199"><s data-sale-original>$3.99</s><strong data-sale-current>$1.99</strong><span class="discount-label" data-sale-badge>50% OFF</span></div><button class="button button-dark" type="button" data-buy-product="essenceteams">Buy EssenceTeams <span>↗</span></button><a class="text-link" href="essenceteams.html">View requirements ↗</a><p class="checkout-status" data-checkout-status aria-live="polite" hidden></p></div>
       </article>
     </section>
