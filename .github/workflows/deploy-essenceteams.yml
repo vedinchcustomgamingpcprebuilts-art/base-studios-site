@@ -1,0 +1,54 @@
+name: Deploy EssenceTeams
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      ARTIFACT_KEY: ${{ secrets.ESSENCETEAMS_ARTIFACT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+      - name: Apply license and purchase migration
+        run: |
+          set -eu
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          name=20261221100000_essenceteams_license
+          endpoint=https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/database/migrations
+          history=$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$endpoint")
+          if ! printf '%s' "$history" | jq -e --arg name "$name" 'any(.[]; .name == $name)' >/dev/null; then
+            request=$(jq -n --arg name "$name" --rawfile query "supabase/migrations/$name.sql" '{name: $name, query: $query}')
+            curl --fail-with-body --silent --show-error --output /dev/null -X POST \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              --data "$request" "$endpoint"
+          fi
+      - name: Upload private JAR
+        run: |
+          set -eu
+          test -n "$ARTIFACT_KEY"
+          trap 'rm -f "$RUNNER_TEMP/essenceteams.jar"' EXIT
+          node -e '
+            const fs=require("node:fs"), crypto=require("node:crypto");
+            const data=fs.readFileSync("deploy/essenceteams.jar.enc");
+            const d=crypto.createDecipheriv("aes-256-gcm",Buffer.from(process.env.ARTIFACT_KEY,"base64"),data.subarray(0,12));
+            d.setAuthTag(data.subarray(12,28));
+            fs.writeFileSync(process.env.RUNNER_TEMP+"/essenceteams.jar",Buffer.concat([d.update(data.subarray(28)),d.final()]),{mode:0o600});
+          '
+          api_keys=$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true")
+          storage_key=$(printf '%s' "$api_keys" | jq -er '[.[] | select(.name == "service_role")][0].api_key')
+          echo "::add-mask::$storage_key"
+          curl --fail-with-body --silent --show-error --output /dev/null -X POST \
+            -H "apikey: $storage_key" -H "Authorization: Bearer $storage_key" \
+            -H "Content-Type: application/java-archive" -H "x-upsert: true" \
+            --data-binary "@$RUNNER_TEMP/essenceteams.jar" \
+            "https://mluffosbqvkciwozvlzf.supabase.co/storage/v1/object/plugin-downloads/essenceteams.jar"
+      - name: Deploy existing verifier and account library
+        run: |
+          supabase functions deploy verify-license --project-ref mluffosbqvkciwozvlzf --yes
+          supabase functions deploy my-downloads --project-ref mluffosbqvkciwozvlzf --yes

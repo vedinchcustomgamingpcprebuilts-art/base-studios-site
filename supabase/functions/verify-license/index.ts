@@ -19,6 +19,7 @@ function reply(
 
 const entitlingSkus: Record<EssenceLicenseProduct, string[]> = {
   essencecore: ["essencecore", "essence-suite"],
+  essenceteams: ["essenceteams"],
   essenceessentials: ["essence-essentials", "essence-suite"],
   "vortex-anticheat": ["vortex-anticheat"],
 };
@@ -64,7 +65,7 @@ Deno.serve(async (request) => {
   const serverId = request.headers.get("X-Essence-Server-ID")?.trim();
   const authorization = request.headers.get("Authorization") || "";
   const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
-  if ((product !== "essencecore" && product !== "essenceessentials" && product !== "vortex-anticheat") || !version || version.length > 64 || !serverId || serverId.length > 128 || !bearer) {
+  if ((product !== "essencecore" && product !== "essenceessentials" && product !== "vortex-anticheat" && product !== "essenceteams") || !version || version.length > 64 || !serverId || serverId.length > 128 || !bearer) {
     return reply("invalid");
   }
 

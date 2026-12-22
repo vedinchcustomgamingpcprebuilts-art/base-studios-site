@@ -1,6 +1,19 @@
 // Add each new plugin here once to have it appear as its own catalog listing.
 const products = [
   {
+    name: "EssenceTeams",
+    suite: "ESSENCESMP PLUGIN SUITE",
+    description: "EssenceTeams makes it easy for players to create teams and play together. Players can invite friends, manage their team, set shared homes, chat with teammates, and team up with other groups. It also includes team levels, leaderboards, LuckPerms support, and admin commands to keep everything running smoothly.",
+    platform: "FABRIC · MINECRAFT 1.21.11 · SERVER-SIDE",
+    software: ["Fabric"],
+    versions: ["1.21.11"],
+    priceCents: null,
+    href: "essenceteams.html",
+    artClass: "essence-essentials-art",
+    coverImage: "essenceteams-cover.png",
+    coverAlt: "EssenceTeams artwork",
+  },
+  {
     name: "EssenceCore",
     suite: "ESSENCESMP PLUGIN SUITE",
     description: "The core Fabric mod for the official Essence SMP on YouTube, with races, shard progression, custom abilities, and Mythic weapons.",
@@ -107,7 +120,7 @@ function renderProduct(product) {
   if (saleActive || product.compareAtCents) {
     price.append(makeElement("s", "independent-compare-price", formatPrice(saleActive ? product.priceCents : product.compareAtCents)));
   }
-  price.append(makeElement("strong", "independent-current-price", formatPrice(saleActive ? product.salePriceCents : product.priceCents)));
+  price.append(makeElement("strong", "independent-current-price", product.priceCents == null ? "Coming soon" : formatPrice(saleActive ? product.salePriceCents : product.priceCents)));
   if (saleActive) {
     price.append(makeElement("span", "discount-label", "50% OFF"));
   } else if (product.discount) price.append(makeElement("span", "discount-label", product.discount));

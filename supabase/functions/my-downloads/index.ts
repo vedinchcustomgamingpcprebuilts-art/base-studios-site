@@ -9,17 +9,20 @@ const baseDuelsVerificationUrl = "https://mluffosbqvkciwozvlzf.supabase.co/funct
 type StoreLicenseProduct = EssenceLicenseProduct | "baseduels";
 const licenseName: Record<EssenceLicenseProduct, string> = {
   essencecore: "EssenceCore",
+  essenceteams: "EssenceTeams",
   essenceessentials: "Essence Essentials",
   "vortex-anticheat": "Vortex Anti-Cheat",
 };
 const productsBySku: Record<string, EssenceLicenseProduct[]> = {
   essencecore: ["essencecore"],
+  essenceteams: ["essenceteams"],
   "essence-essentials": ["essenceessentials"],
   "essence-suite": ["essencecore", "essenceessentials"],
   "vortex-anticheat": ["vortex-anticheat"],
 };
 
 const fileBySku = {
+  essenceteams: [{ name: "EssenceTeams (JAR)", path: "essenceteams.jar", kind: "plugin" }],
   essencecore: [
     { name: "EssenceCore (JAR)", path: "essencecore.jar", kind: "plugin" },
     { name: "EssenceSMP Texture Pack", path: "essencesmp.zip", kind: "texture-pack" },
@@ -66,7 +69,7 @@ Deno.serve(async (request) => {
   const licenseSecret = Deno.env.get("LICENSE_KEY_SECRET");
   const baseDuelsSecret = Deno.env.get("BASEDUELS_LICENSE_KEY_SECRET");
   if (isStoreOwner) {
-    entitledSkus = ["essencecore", "essence-essentials", "vortex-anticheat", "baseduels"];
+    entitledSkus = ["essenceteams", "essencecore", "essence-essentials", "vortex-anticheat", "baseduels"];
     if (licenseSecret) {
       licenseKeys = await Promise.all((Object.keys(licenseName) as EssenceLicenseProduct[]).map(async (product) => ({
         product,
