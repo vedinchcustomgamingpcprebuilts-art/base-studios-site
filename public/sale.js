@@ -30,14 +30,32 @@
     }
   });
 
-  if (!document.querySelector("[data-sale-pricing]")) return;
-
+  const productPrices = {
+    "EssenceCore": { regular: "3.99", sale: "1.99" },
+    "Essence Essentials": { regular: "3.99", sale: "1.99" },
+    "BaseDuels": { regular: "3.99", sale: "1.99" },
+    "Vortex Anti-Cheat": { regular: "14.99", sale: "7.99", ongoing: true },
+    "EssenceSMP Plugin Suite": { regular: "7.98", sale: "3.98", bundle: "7.74" },
+  };
   document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
     try {
       const product = JSON.parse(script.textContent);
-      if (product["@type"] !== "Product" || !product.offers) return;
-      product.offers.price = saleActive ? "1.99" : "3.99";
-      if (saleActive) product.offers.priceValidUntil = "2027-01-31";
+      const prices = productPrices[product.name];
+      if (product["@type"] !== "Product" || !product.offers || !prices) return;
+      const discounted = saleActive || prices.ongoing || Boolean(prices.bundle);
+      product.offers.price = prices.ongoing ? prices.sale : saleActive ? prices.sale : prices.bundle || prices.regular;
+      product.offers.priceCurrency = "USD";
+      if (discounted) {
+        product.offers.priceSpecification = {
+          "@type": "UnitPriceSpecification",
+          priceType: "https://schema.org/StrikethroughPrice",
+          price: prices.regular,
+          priceCurrency: "USD",
+        };
+      } else {
+        delete product.offers.priceSpecification;
+      }
+      if (saleActive && !prices.ongoing) product.offers.priceValidUntil = "2027-01-31";
       else delete product.offers.priceValidUntil;
       script.textContent = JSON.stringify(product);
     } catch {
