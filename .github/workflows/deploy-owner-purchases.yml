@@ -27,7 +27,7 @@ jobs:
       - name: Deploy purchase history and webhook
         run: |
           supabase functions deploy stripe-webhook --project-ref mluffosbqvkciwozvlzf --yes
-          supabase functions deploy owner-purchases --project-ref mluffosbqvkciwozvlzf --yes
+          supabase functions deploy owner-purchases --project-ref mluffosbqvkciwozvlzf --no-verify-jwt --yes
       - name: Subscribe existing Stripe webhook to refund and dispute events
         run: |
           set -eu
