@@ -31,16 +31,17 @@ jobs:
       - name: Subscribe existing Stripe webhook to refund and dispute events
         run: |
           set -eu
-          keys=$(curl --fail-with-body --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" 'https://api.supabase.com/v1/projects/mluffosbqvkciwozvlzf/api-keys?reveal=true')
-          key=$(printf '%s' "$keys" | jq -er '[.[] | select(.name == "service_role")][0].api_key')
+          key=$(openssl rand -hex 32)
           echo "::add-mask::$key"
-          result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H "apikey: $key" -H 'Content-Type: application/json' --data '{}' 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
+          trap 'supabase secrets unset OWNER_PURCHASE_SETUP_TOKEN --project-ref mluffosbqvkciwozvlzf --yes' EXIT
+          supabase secrets set "OWNER_PURCHASE_SETUP_TOKEN=$key" --project-ref mluffosbqvkciwozvlzf --yes
+          result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H 'Content-Type: application/json' --data '{}' 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
           printf '%s' "$result" | jq -e '.configured == true' >/dev/null
           echo "Existing Stripe webhook subscriptions updated."
           before=null
           while :; do
             body=$(jq -n --argjson before "$before" '{backfill:true, before:$before}')
-            result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H "apikey: $key" -H 'Content-Type: application/json' --data "$body" 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
+            result=$(curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $key" -H 'Content-Type: application/json' --data "$body" 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
             before=$(printf '%s' "$result" | jq -c '.nextCursor')
             [ "$before" != null ] || break
           done

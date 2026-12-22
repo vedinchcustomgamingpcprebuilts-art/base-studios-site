@@ -42,10 +42,9 @@ Deno.serve(async (request) => {
   const origin = request.headers.get("Origin");
   if (request.method === "OPTIONS") return optionsResponse(origin);
   if (request.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405, origin);
-  // The deployment workflow can extend the existing endpoint's event subscriptions.
-  // This path requires the Supabase service-role key and never returns credentials.
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (serviceKey && request.headers.get("Authorization") === `Bearer ${serviceKey}`) {
+  // A short-lived deployment secret permits setup and historical synchronization only.
+  const setupKey = Deno.env.get("OWNER_PURCHASE_SETUP_TOKEN");
+  if (setupKey && request.headers.get("Authorization") === `Bearer ${setupKey}`) {
     try {
       const body = await request.json();
       if (body.backfill === true) return await backfillHistory(body.before || null);
