@@ -29,7 +29,7 @@ function render(purchases) {
     const row = document.createElement("tr");
     cell(row, p.buyer_email || "Unknown buyer", `Purchase #${p.id}`);
     cell(row, names[p.sku] || p.sku);
-    cell(row, p.paid_at ? new Date(p.paid_at).toLocaleString() : "Unknown", p.paid_at ? "" : "Awaiting Stripe sync");
+    cell(row, p.paid_at ? new Date(p.paid_at).toLocaleString() : "Unknown", p.paid_at ? "" : `Recorded ${new Date(p.created_at).toLocaleString()} · Stripe sync unavailable`);
     cell(row, money(p.paid_amount, p.currency));
     const refund = p.refund_status === "refunded" ? "Fully refunded" : p.refund_status === "partial" ? "Partially refunded" : p.refund_status === "none" ? "No refund" : "Unknown";
     cell(row, refund, [p.refunded_amount > 0 ? `Refunded ${money(p.refunded_amount, p.currency)}` : "", p.dispute_status ? `Bank dispute: ${p.dispute_status.replaceAll("_", " ")}` : ""].filter(Boolean).join(" · "));

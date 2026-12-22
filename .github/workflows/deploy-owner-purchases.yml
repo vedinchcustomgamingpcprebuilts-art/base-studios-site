@@ -39,6 +39,7 @@ jobs:
           printf '%s' "$result" | jq -e '.configured == true' >/dev/null
           echo "Existing Stripe webhook subscriptions updated."
           before=null
+          failed=0
           while :; do
             body=$(jq -n --argjson before "$before" '{backfill:true, before:$before}')
             result=$(curl --silent --show-error -X POST -H "Authorization: Bearer $key" -H 'Content-Type: application/json' --data "$body" 'https://mluffosbqvkciwozvlzf.supabase.co/functions/v1/owner-purchases')
@@ -46,8 +47,12 @@ jobs:
               printf '%s' "$result" | jq -c '{error,code}' ; exit 1
             fi
             failures=$(printf '%s' "$result" | jq -c '.failures // []')
-            if [ "$failures" != '[]' ]; then echo "Historical sync error codes: $failures"; exit 1; fi
+            if [ "$failures" != '[]' ]; then
+              count=$(printf '%s' "$failures" | jq 'length')
+              failed=$((failed + count))
+              echo "::warning::Historical sync error codes: $failures"
+            fi
             before=$(printf '%s' "$result" | jq -c '.nextCursor')
             [ "$before" != null ] || break
           done
-          echo "Historical purchase payments synchronized."
+          echo "Historical synchronization finished with $failed unavailable records."

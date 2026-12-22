@@ -7,7 +7,8 @@ class PurchaseSyncError extends Error {
 async function stripeRead<T>(stage: string, read: () => Promise<T>): Promise<T> {
   try { return await read(); }
   catch (error) {
-    const code = typeof error === "object" && error && "code" in error && error.code === "resource_missing" ? "missing" : "failed";
+    const code = typeof error === "object" && error && "code" in error && error.code === "resource_missing" ? "missing"
+      : typeof error === "object" && error && "statusCode" in error && typeof error.statusCode === "number" ? `http${error.statusCode}` : "failed";
     throw new PurchaseSyncError(`${stage}_${code}`);
   }
 }
